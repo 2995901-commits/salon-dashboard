@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Салоны">
+<meta name="application-name" content="Салоны">
+<meta name="theme-color" content="#f4f4f5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232563eb'/%3E%3Crect x='20' y='55' width='14' height='25' rx='3' fill='white'/%3E%3Crect x='43' y='38' width='14' height='42' rx='3' fill='white'/%3E%3Crect x='66' y='22' width='14' height='58' rx='3' fill='white'/%3E%3C/svg%3E">
 <title>Отчёты салонов</title>
 <style>
 :root{--bg:#f4f4f5;--card:#fff;--fg:#18181b;--mut:#71717a;--line:#ececef;--acc:#2563eb;--accbg:#eff4ff;--ok:#16a34a;--bad:#dc2626;--bar:#3b82f6;--bar2:#cbd5e1}
@@ -122,11 +128,13 @@ S.item = '';
 const save = () => { try { const {item, ...rest} = S; localStorage.setItem(STATE_LS, JSON.stringify(rest)); } catch {} };
 
 // ── загрузка ───────────────────────────────────────────────────────────
+// Ключ остаётся в адресе (#k=…): иначе значок «На экран Домой» сохранится
+// без ключа, а на iPhone у значка ещё и своё хранилище, не как у Safari.
+// Часть после # браузер на сервер не отправляет.
 function takeKey() {
   const m = location.hash.match(/[#&]k=([^&]+)/);
   if (m) {
     try { localStorage.setItem(KEY_LS, decodeURIComponent(m[1])); } catch {}
-    history.replaceState(null, '', location.pathname + location.search);
     return decodeURIComponent(m[1]);
   }
   try { return localStorage.getItem(KEY_LS); } catch { return null; }
@@ -138,7 +146,7 @@ async function load() {
   $('#refresh').disabled = true;
   try {
     const r = await fetch(API, {method: 'POST', body: k, cache: 'no-store'});
-    if (r.status === 401) { try { localStorage.removeItem(KEY_LS); } catch {} return msg('Неверный ключ доступа. Откройте страницу по актуальной ссылке.'); }
+    if (r.status === 401) { try { localStorage.removeItem(KEY_LS); } catch {} return msg('Ссылка недействительна или отключена. Попросите новую ссылку у владельца.'); }
     if (!r.ok) return msg('Сервис временно недоступен. Попробуйте позже.');
     RAW = await r.json(); D = prep(RAW); render();
   } catch (e) {
@@ -838,7 +846,7 @@ document.addEventListener('input', (e) => {
   qTimer = setTimeout(() => { const pos = e.target.selectionStart; render(); const el = $('#client-q'); if (el) { el.focus(); el.setSelectionRange(pos, pos); } }, 300);
 });
 $('#refresh').addEventListener('click', () => load());
-$('#forget').addEventListener('click', (e) => { e.preventDefault(); try { localStorage.removeItem(KEY_LS); localStorage.removeItem(STATE_LS); } catch {} location.reload(); });
+$('#forget').addEventListener('click', (e) => { e.preventDefault(); try { localStorage.removeItem(KEY_LS); localStorage.removeItem(STATE_LS); } catch {} location.replace(location.pathname); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && D && Date.now() - lastLoad > 5 * 60e3) { lastLoad = Date.now(); load(); } });
 let lastLoad = Date.now();
 load();
