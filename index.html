@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Отчёты салонов</title>
+<style>
+:root{--bg:#f4f4f5;--card:#fff;--fg:#18181b;--mut:#71717a;--line:#ececef;--acc:#2563eb;--accbg:#eff4ff;--ok:#16a34a;--bad:#dc2626;--bar:#3b82f6;--bar2:#cbd5e1}
+@media (prefers-color-scheme:dark){:root{--bg:#0f0f11;--card:#1a1a1e;--fg:#ececf0;--mut:#9a9aa3;--line:#2a2a30;--acc:#7aa2ff;--accbg:#1d2538;--bar:#5b8cff;--bar2:#3a3f4b}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 14px 4px;display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+h1{font-size:19px;margin:0}
+.status{font-size:12.5px;color:var(--mut);padding:0 14px 6px}
+.status div{margin:2px 0}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.mut{color:var(--mut)}
+button,select,input{font:inherit;color:inherit}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;cursor:pointer}
+.filters{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 14px;display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line)}
+.filters select,.filters input{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 8px;max-width:100%}
+.period-note{flex-basis:100%;font-size:12.5px;color:var(--mut)}
+nav{display:flex;gap:4px;overflow-x:auto;padding:8px 14px;scrollbar-width:none}
+nav button{border:0;background:transparent;padding:7px 11px;border-radius:999px;white-space:nowrap;cursor:pointer;color:var(--mut)}
+nav button.on{background:var(--accbg);color:var(--acc);font-weight:600}
+main{padding:0 8px 24px}
+.card{background:var(--card);border-radius:12px;margin:8px 6px 12px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.card h2{font-size:16px;margin:0 0 10px}
+.card h3{font-size:14px;margin:14px 0 6px;color:var(--mut)}
+.hint{font-size:12.5px;color:var(--mut);margin:6px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.kpi{background:var(--card);border-radius:12px;padding:12px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.kpi .l{font-size:12.5px;color:var(--mut)}
+.kpi .v{font-size:21px;font-weight:700;margin:2px 0;font-variant-numeric:tabular-nums}
+.kpi .d{font-size:12.5px}
+.up{color:var(--ok)}.down{color:var(--bad)}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12.5px;color:var(--mut);font-weight:600;white-space:nowrap;cursor:pointer;user-select:none;position:sticky;top:0;background:var(--card)}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.total td{font-weight:700;border-top:2px solid var(--line)}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--accbg)}
+td.first{position:sticky;left:0;background:var(--card);max-width:220px}
+.more{margin-top:8px}
+.chart{position:relative}
+.chart svg{width:100%;height:auto;display:block}
+.chart .cap{font-size:13px;color:var(--mut);min-height:18px;margin-top:4px}
+.chart rect{cursor:pointer}
+.hb{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:4px 8px;align-items:center;font-size:14px}
+.hb .bar{height:10px;border-radius:5px;background:var(--bar);min-width:2px}
+.hb .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .vl{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.row label{font-size:13px;color:var(--mut)}
+.pill{display:inline-block;background:var(--accbg);color:var(--acc);border-radius:999px;padding:2px 9px;font-size:13px;margin:0 4px 4px 0}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 10px;cursor:pointer;font-size:13px}
+.chip.on{background:var(--accbg);color:var(--acc);border-color:transparent;font-weight:600}
+input[type=search]{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 8px;width:100%;max-width:320px}
+.msg{padding:40px 20px;text-align:center;color:var(--mut)}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:10px 14px 30px}
+footer a{color:var(--mut)}
+.grid2{display:grid;grid-template-columns:1fr;gap:0}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}main{max-width:1300px;margin:0 auto}}
+</style>
+</head>
+<body>
+<header><h1 id="title">Отчёты салонов</h1><button class="btn" id="refresh" title="Обновить данные">⟳</button></header>
+<div class="status" id="status"></div>
+<div class="filters" id="filters" hidden></div>
+<nav id="tabs" hidden></nav>
+<main id="view"><div class="msg">Загрузка…</div></main>
+<footer>Данные обновляются, пока включён компьютер салона: черновик за сегодня — каждые 15 минут, итог дня — утром следующего дня.<br><a href="#" id="forget">Забыть ключ на этом устройстве</a></footer>
+<script>
+'use strict';
+const API = 'https://odqnpduvncdcpevmszjs.supabase.co/functions/v1/dashboard';
+const KEY_LS = 'salon_dash_key', STATE_LS = 'salon_dash_state';
+const WD = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+const MON = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+const MONF = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+
+// ── утилиты ────────────────────────────────────────────────────────────
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dn = (s) => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
+const ds = (n) => new Date(n * 864e5).toISOString().slice(0, 10);
+const wd = (n) => (new Date(n * 864e5).getUTCDay() + 6) % 7;
+const monday = (n) => n - wd(n);
+const ym = (n) => { const d = new Date(n * 864e5); return d.getUTCFullYear() * 12 + d.getUTCMonth(); };
+const ymStart = (k) => dn(`${Math.floor(k / 12)}-${String(k % 12 + 1).padStart(2, '0')}-01`);
+const fmtD = (n) => { const d = new Date(n * 864e5); return `${String(d.getUTCDate()).padStart(2, '0')}.${String(d.getUTCMonth() + 1).padStart(2, '0')}`; };
+const fmtDY = (n) => fmtD(n) + '.' + new Date(n * 864e5).getUTCFullYear();
+const fmtM = (k) => `${MON[k % 12]} ${String(Math.floor(k / 12)).slice(2)}`;
+const nf0 = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 0});
+const nf1 = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 1});
+const F = {
+  money: (v) => v == null || !isFinite(v) ? '—' : nf0.format(v) + ' ₸',
+  num: (v) => v == null || !isFinite(v) ? '—' : nf0.format(v),
+  num1: (v) => v == null || !isFinite(v) ? '—' : nf1.format(v),
+  pct: (v) => v == null || !isFinite(v) ? '—' : nf1.format(v) + '%',
+  text: (v) => esc(v),
+};
+function delta(cur, prev, invert) {
+  if (prev == null || cur == null || !isFinite(prev) || !isFinite(cur)) return '';
+  if (prev === 0) return cur === 0 ? '<span class="mut">0%</span>' : '<span class="mut">новое</span>';
+  const p = (cur - prev) / Math.abs(prev) * 100;
+  const good = invert ? p < 0 : p > 0;
+  if (Math.abs(p) < 0.05) return '<span class="mut">0%</span>';
+  return `<span class="${good ? 'up' : 'down'}">${p > 0 ? '▲' : '▼'} ${nf1.format(Math.abs(p))}%</span>`;
+}
+
+// ── состояние ──────────────────────────────────────────────────────────
+let D = null;          // подготовленные данные
+let RAW = null;
+const S = Object.assign({
+  period: 'month', from: '', to: '', loc: '', master: '', tab: 'overview',
+  gran: 'auto', svcType: 'Услуги', svcVariant: false, clientQ: '',
+  pv: {src: 'work', rows: 'master', cols: 'month', meas: 'sum', top: 30},
+}, (() => { try { return JSON.parse(localStorage.getItem(STATE_LS) || '{}'); } catch { return {}; } })());
+S.item = '';
+const save = () => { try { const {item, ...rest} = S; localStorage.setItem(STATE_LS, JSON.stringify(rest)); } catch {} };
+
+// ── загрузка ───────────────────────────────────────────────────────────
+function takeKey() {
+  const m = location.hash.match(/[#&]k=([^&]+)/);
+  if (m) {
+    try { localStorage.setItem(KEY_LS, decodeURIComponent(m[1])); } catch {}
+    history.replaceState(null, '', location.pathname + location.search);
+    return decodeURIComponent(m[1]);
+  }
+  try { return localStorage.getItem(KEY_LS); } catch { return null; }
+}
+async function load() {
+  if (window.__DATA__) { RAW = window.__DATA__; D = prep(RAW); return render(); }
+  const k = takeKey();
+  if (!k) return msg('Откройте страницу по ссылке с ключом доступа.');
+  $('#refresh').disabled = true;
+  try {
+    const r = await fetch(API, {method: 'POST', body: k, cache: 'no-store'});
+    if (r.status === 401) { try { localStorage.removeItem(KEY_LS); } catch {} return msg('Неверный ключ доступа. Откройте страницу по актуальной ссылке.'); }
+    if (!r.ok) return msg('Сервис временно недоступен. Попробуйте позже.');
+    RAW = await r.json(); D = prep(RAW); render();
+  } catch (e) {
+    if (!D) msg('Нет связи с сервером. Проверьте интернет и обновите страницу.');
+  } finally { $('#refresh').disabled = false; }
+}
+function msg(t) { $('#view').innerHTML = `<div class="msg">${esc(t)}</div>`; }
+
+function prep(j) {
+  const locs = j.locations.map((l) => ({...l, todayN: dn(l.today)}));
+  const li = new Map(locs.map((l, i) => [l.id, i]));
+  const L = (id) => li.get(id) ?? -1;
+  const work = j.work.map((r) => ({d: dn(r[0]), l: L(r[1]), m: r[2] || '—', n: r[3] || '—', v: r[4], t: r[5] || '—', s: +r[6], f: Math.max(+r[7], +r[6]), q: +r[8], sec: +r[9]}));
+  const pays = j.pays.map((r) => ({d: dn(r[0]), l: L(r[1]), c: r[2], k: r[3] || '—', m: r[4] || '—', cert: r[5], s: +r[6]}));
+  const appts = j.appts.map((r) => {
+    const h = r[4] && /T\d\d:/.test(r[4]) ? +r[4].slice(11, 13) : (r[4] && / \d\d:/.test(r[4]) ? +r[4].slice(11, 13) : null);
+    return {d: dn(r[0]), l: L(r[1]), m: r[2] || '—', st: r[3] || '—', start: r[4], h, svc: r[5] || ''};
+  });
+  const cash = j.cash.map((r) => ({d: dn(r[0]), l: L(r[1]), k: r[2], s: +r[3]}));
+  const days = j.days.map((r) => ({d: dn(r[0]), l: L(r[1]), fin: r[2], gen: r[3]}));
+  const payTot = j.pay_totals.map((r) => ({d: dn(r[0]), l: L(r[1]), s: +r[2]}));
+  const today = Math.max(...locs.map((l) => l.todayN));
+  const allD = days.map((x) => x.d);
+  const minD = allD.length ? Math.min(...allD) : today;
+  // В записях 1С мастер бывает «Имя Фамилия», в выработке/оплатах — «Фамилия Имя».
+  // Сводим варианты с одинаковым набором слов к самому частому написанию.
+  const nameKey = (m) => m.toLowerCase().replace(/ё/g, 'е').split(/\s+/).filter(Boolean).sort().join(' ');
+  const cnt = new Map();
+  for (const r of [...work, ...pays, ...appts]) { const k = nameKey(r.m); const v = cnt.get(k) || new Map(); v.set(r.m, (v.get(r.m) || 0) + 1); cnt.set(k, v); }
+  const canon = new Map();
+  for (const v of cnt.values()) { const best = [...v].sort((a, b) => b[1] - a[1])[0][0]; for (const n of v.keys()) canon.set(n, best); }
+  for (const r of [...work, ...pays, ...appts]) r.m = canon.get(r.m) || r.m;
+  const masters = [...new Set([...work.map((r) => r.m), ...pays.map((r) => r.m), ...appts.map((r) => r.m)])].filter((m) => m && m !== '—').sort((a, b) => a.localeCompare(b, 'ru'));
+  return {locs, work, pays, appts, cash, days, payTot, today, minD, masters, owner: j.owner, sleeping: j.sleeping || {}, gen: j.generated_at};
+}
+
+// ── период ─────────────────────────────────────────────────────────────
+const PERIODS = [
+  ['today', 'Сегодня'], ['yesterday', 'Вчера'], ['7d', '7 дней'], ['week', 'Эта неделя'], ['lastweek', 'Прошлая неделя'],
+  ['month', 'Этот месяц'], ['lastmonth', 'Прошлый месяц'], ['30d', '30 дней'], ['90d', '90 дней'],
+  ['quarter', 'Этот квартал'], ['year', 'Этот год'], ['365d', '12 месяцев'], ['all', 'Вся история'], ['custom', 'Свой период'],
+];
+function range() {
+  const t = D.today;
+  const mk = ym(t), q = mk - mk % 3;
+  let a, b = t, pa, pb;
+  switch (S.period) {
+    case 'today': a = t; break;
+    case 'yesterday': a = b = t - 1; break;
+    case '7d': a = t - 6; break;
+    case 'week': a = monday(t); pa = a - 7; pb = t - 7; break;
+    case 'lastweek': a = monday(t) - 7; b = a + 6; break;
+    case 'month': a = ymStart(mk); pa = ymStart(mk - 1); pb = Math.min(ymStart(mk) - 1, pa + (t - a)); break;
+    case 'lastmonth': a = ymStart(mk - 1); b = ymStart(mk) - 1; pa = ymStart(mk - 2); pb = a - 1; break;
+    case '30d': a = t - 29; break;
+    case '90d': a = t - 89; break;
+    case 'quarter': a = ymStart(q); pa = ymStart(q - 3); pb = Math.min(a - 1, pa + (t - a)); break;
+    case 'year': a = ymStart(mk - mk % 12); pa = ymStart(mk - mk % 12 - 12); pb = Math.min(a - 1, pa + (t - a)); break;
+    case '365d': a = t - 364; break;
+    case 'all': a = D.minD; break;
+    case 'custom': a = S.from ? dn(S.from) : t - 29; b = S.to ? dn(S.to) : t; if (b < a) [a, b] = [b, a]; break;
+    default: a = ymStart(mk);
+  }
+  if (pa == null) { const len = b - a + 1; pa = a - len; pb = a - 1; }
+  return {a, b, pa, pb, len: b - a + 1};
+}
+const inLoc = (r) => S.loc === '' || r.l === +S.loc;
+const inM = (r) => !S.master || r.m === S.master;
+function pick(arr, a, b, opts = {}) {
+  return arr.filter((r) => r.d >= a && r.d <= b && inLoc(r) && (opts.noMaster || inM(r)));
+}
+
+// ── агрегаты ───────────────────────────────────────────────────────────
+function acc() { return {s: 0, f: 0, q: 0, sec: 0, ss: 0, sq: 0, n: 0, vis: new Set(), cl: new Set(), can: 0, done: 0, plan: 0, noans: 0, days: new Set()}; }
+const ADD = {
+  work(a, r) { a.s += r.s; a.f += r.f; a.q += r.q; a.sec += r.sec; if (r.t === 'Услуги') { a.ss += r.s; a.sq += r.q; } a.n++; a.days.add(r.d); },
+  pays(a, r) { a.s += r.s; a.n++; a.days.add(r.d); if (r.c) { a.cl.add(r.c); a.vis.add(r.c + '|' + r.d); } },
+  appts(a, r) { a.n++; a.days.add(r.d); if (r.st === 'Отменена') a.can++; else if (r.st === 'Выполнена') a.done++; else if (r.st === 'Не дозвонились') a.noans++; else a.plan++; },
+};
+function group(rows, src, keyFn) {
+  const m = new Map();
+  for (const r of rows) {
+    const ks = keyFn(r);
+    for (const k of Array.isArray(ks) ? ks : [ks]) {
+      let a = m.get(k); if (!a) m.set(k, a = acc());
+      ADD[src](a, r);
+    }
+  }
+  return m;
+}
+function total(rows, src) { const a = acc(); for (const r of rows) ADD[src](a, r); return a; }
+const MEAS = {
+  work: {
+    sum: ['Выработка', (a) => a.s, 'money'], full: ['Без скидок', (a) => a.f, 'money'], disc: ['Скидки', (a) => a.f - a.s, 'money'],
+    discp: ['Скидка, %', (a) => a.f ? (a.f - a.s) / a.f * 100 : null, 'pct'], qty: ['Количество', (a) => a.q, 'num1'],
+    hours: ['Часы работы', (a) => a.sec / 3600, 'num1'], perh: ['₸ в час (услуги)', (a) => a.sec ? a.ss / (a.sec / 3600) : null, 'money'],
+    avg: ['Средняя цена', (a) => a.q ? a.s / a.q : null, 'money'], days: ['Рабочих дней', (a) => a.days.size, 'num'], n: ['Строк', (a) => a.n, 'num'],
+  },
+  pays: {
+    sum: ['Выручка', (a) => a.s, 'money'], visits: ['Визитов', (a) => a.vis.size, 'num'], clients: ['Клиентов', (a) => a.cl.size, 'num'],
+    check: ['Средний чек', (a) => a.vis.size ? a.s / a.vis.size : null, 'money'], n: ['Оплат', (a) => a.n, 'num'],
+    perday: ['Выручка в день', (a) => a.days.size ? a.s / a.days.size : null, 'money'], days: ['Дней с оплатами', (a) => a.days.size, 'num'],
+  },
+  appts: {
+    n: ['Заявок', (a) => a.n, 'num'], done: ['Выполнено', (a) => a.done, 'num'], plan: ['Запланировано', (a) => a.plan, 'num'],
+    can: ['Отменено', (a) => a.can, 'num'], canp: ['% отмен', (a) => a.n ? a.can / a.n * 100 : null, 'pct'], noans: ['Не дозвонились', (a) => a.noans, 'num'],
+  },
+};
+const DIMS = {
+  day: ['День', (r) => r.d, (k) => `${fmtD(k)} ${WD[wd(k)]}`, 'time'],
+  week: ['Неделя', (r) => monday(r.d), (k) => `нед. с ${fmtD(k)}`, 'time'],
+  month: ['Месяц', (r) => ym(r.d), (k) => fmtM(k), 'time'],
+  weekday: ['День недели', (r) => wd(r.d), (k) => WD[k], 'time'],
+  loc: ['Салон', (r) => r.l, (k) => D.locs[k]?.name ?? '?'],
+  master: ['Мастер', (r) => r.m],
+  item: ['Услуга / товар', (r) => r.n, null, null, ['work']],
+  variant: ['Услуга + вариант', (r) => r.v ? `${r.n} · ${r.v}` : r.n, null, null, ['work']],
+  type: ['Тип (услуги/товары/материалы)', (r) => r.t, null, null, ['work']],
+  client: ['Клиент', (r) => r.c || '—', null, null, ['pays']],
+  kind: ['Вид оплаты', (r) => r.k, null, null, ['pays']],
+  cert: ['Сертификат', (r) => r.cert || 'без сертификата', null, null, ['pays']],
+  state: ['Статус записи', (r) => r.st, null, null, ['appts']],
+  hour: ['Час начала', (r) => r.h ?? -1, (k) => k < 0 ? '—' : String(k).padStart(2, '0') + ':00', 'time', ['appts']],
+  service: ['Услуга в записи', (r) => r.svc ? r.svc.split(', ') : '—', null, null, ['appts']],
+};
+const SRC = {work: 'Выработка мастеров', pays: 'Оплаты (выручка)', appts: 'Записи'};
+
+// ── таблицы с сортировкой ──────────────────────────────────────────────
+const TBL = {};
+let tblSeq = 0;
+// cols: [{h, v:(row)=>value, f:'money'|..|(v,row)=>html, num:bool, first:bool}]
+function table(cols, rows, o = {}) {
+  const id = 't' + (++tblSeq);
+  TBL[id] = {cols, rows, sort: o.sort ?? null, dir: o.dir ?? -1, limit: o.limit ?? 50, totalRow: o.total, onRow: o.onRow, csv: o.csv};
+  return `<div class="tw" data-tbl="${id}">${tableHTML(id)}</div>`;
+}
+function cell(c, r) {
+  const v = c.v(r);
+  if (typeof c.f === 'function') return c.f(v, r);
+  return (F[c.f || 'text'])(v);
+}
+function tableHTML(id) {
+  const t = TBL[id];
+  let rows = t.rows.slice();
+  if (t.sort != null) {
+    const c = t.cols[t.sort];
+    rows.sort((x, y) => {
+      const a = c.sv ? c.sv(x) : c.v(x), b = c.sv ? c.sv(y) : c.v(y);
+      if (a == null && b == null) return 0; if (a == null) return 1; if (b == null) return -1;
+      return (typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), 'ru')) * t.dir;
+    });
+  }
+  const shown = t.limit ? rows.slice(0, t.limit) : rows;
+  const head = t.cols.map((c, i) => `<th class="${c.num ? 'num' : ''}" data-sort="${i}">${esc(c.h)}${t.sort === i ? (t.dir > 0 ? ' ↑' : ' ↓') : ''}</th>`).join('');
+  const body = shown.map((r, ri) => `<tr${t.onRow ? ` class="click" data-row="${t.rows.indexOf(r)}"` : ''}>${t.cols.map((c, i) => `<td class="${c.num ? 'num' : ''}${i === 0 ? ' first' : ''}">${cell(c, r)}</td>`).join('')}</tr>`).join('');
+  const tot = t.totalRow ? `<tr class="total">${t.cols.map((c, i) => `<td class="${c.num ? 'num' : ''}${i === 0 ? ' first' : ''}">${i === 0 ? 'Итого' : (c.tot ? cell({...c, v: () => c.tot()}, null) : '')}</td>`).join('')}</tr>` : '';
+  const more = t.limit && rows.length > t.limit ? `<button class="btn more" data-more="${id}">Показать все (${rows.length})</button>` : '';
+  const csv = t.csv ? ` <button class="btn more" data-csv="${id}">Скачать CSV</button>` : '';
+  return `<table><thead><tr>${head}</tr></thead><tbody>${body}${tot}</tbody></table>${more}${csv}${!rows.length ? '<p class="hint">Нет данных за выбранный период.</p>' : ''}`;
+}
+function tableCSV(id) {
+  const t = TBL[id];
+  const plain = (c, r) => { const v = c.v(r); return v == null ? '' : typeof v === 'number' ? String(Math.round(v * 100) / 100).replace('.', ',') : String(v); };
+  const q = (s) => /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  const lines = [t.cols.map((c) => q(c.h)).join(';'), ...t.rows.map((r) => t.cols.map((c) => q(plain(c, r))).join(';'))];
+  const blob = new Blob(['\ufeff' + lines.join('\r\n')], {type: 'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `отчёт_${ds(D.today)}.csv`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+// ── графики ────────────────────────────────────────────────────────────
+// points: [{label, value, cap}], value>=0
+function bars(points, o = {}) {
+  if (!points.length) return '<p class="hint">Нет данных.</p>';
+  const W = 640, H = o.h || 170, pad = 22, n = points.length;
+  const max = Math.max(...points.map((p) => p.value), 1);
+  const bw = (W - 8) / n;
+  const step = Math.ceil(n / (o.labels || 10));
+  let svg = `<svg viewBox="0 0 ${W} ${H + pad}" role="img">`;
+  points.forEach((p, i) => {
+    const h = Math.max(p.value > 0 ? 1.5 : 0, p.value / max * (H - 16));
+    const x = 4 + i * bw, y = H - h;
+    svg += `<rect x="${x + bw * 0.12}" y="${y}" width="${Math.max(1, bw * 0.76)}" height="${h}" rx="${Math.min(3, bw * 0.2)}" fill="${p.muted ? 'var(--bar2)' : 'var(--bar)'}" data-cap="${esc(p.cap || (p.label + ': ' + nf0.format(p.value)))}"><title>${esc(p.cap || '')}</title></rect>`;
+    if (i % step === 0) svg += `<text x="${x + bw / 2}" y="${H + 15}" font-size="11" text-anchor="middle" fill="var(--mut)">${esc(p.label)}</text>`;
+  });
+  svg += `<text x="4" y="11" font-size="11" fill="var(--mut)">${esc(o.maxLabel ? o.maxLabel(max) : nf0.format(max))}</text></svg>`;
+  return `<div class="chart">${svg}<div class="cap">${esc(o.hint || 'Нажмите на столбик, чтобы увидеть значение')}</div></div>`;
+}
+function hbars(items, fmt = F.money, limit = 10) {
+  if (!items.length) return '<p class="hint">Нет данных.</p>';
+  const top = items.slice(0, limit), max = Math.max(...top.map((x) => x[1]), 1);
+  return `<div class="hb">${top.map(([n, v, sub]) => `<div class="nm" title="${esc(n)}">${esc(n)}</div><div><div class="bar" style="width:${Math.max(0, v) / max * 100}%"></div></div><div class="vl">${fmt(v)}${sub ? ` <span class="mut">${sub}</span>` : ''}</div>`).join('')}</div>`;
+}
+function series(rows, src, meas, a, b, gran) {
+  const g = gran === 'auto' ? (b - a <= 45 ? 'day' : b - a <= 200 ? 'week' : 'month') : gran;
+  const keyF = g === 'day' ? (r) => r.d : g === 'week' ? (r) => monday(r.d) : (r) => ym(r.d);
+  const m = group(rows, src, keyF);
+  const keys = [];
+  if (g === 'day') for (let d = a; d <= b; d++) keys.push(d);
+  else if (g === 'week') for (let d = monday(a); d <= b; d += 7) keys.push(d);
+  else for (let k = ym(a); k <= ym(b); k++) keys.push(k);
+  const val = MEAS[src][meas][1];
+  const lab = g === 'day' ? (k) => fmtD(k) : g === 'week' ? (k) => fmtD(k) : (k) => fmtM(k);
+  const cap = g === 'day' ? (k) => `${fmtD(k)} ${WD[wd(k)]}` : g === 'week' ? (k) => `неделя с ${fmtD(k)}` : (k) => MONF[k % 12] + ' ' + Math.floor(k / 12);
+  return {g, points: keys.map((k) => { const ac = m.get(k); const v = ac ? val(ac) || 0 : 0; return {label: lab(k), value: v, cap: `${cap(k)}: ${F[MEAS[src][meas][2]](v)}`, muted: g === 'day' && k === D.today}; })};
+}
+
+// ── отрисовка ──────────────────────────────────────────────────────────
+const TABS = [['overview', 'Обзор'], ['money', 'Деньги'], ['masters', 'Мастера'], ['services', 'Услуги и товары'], ['clients', 'Клиенты'], ['appts', 'Запись'], ['pivot', 'Конструктор']];
+function render() {
+  for (const k in TBL) delete TBL[k];
+  $('#title').textContent = `Отчёты салонов — ${D.owner}`;
+  renderStatus(); renderFilters();
+  $('#tabs').hidden = false;
+  $('#tabs').innerHTML = TABS.map(([k, n]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}">${n}</button>`).join('');
+  const R = range();
+  const fn = {overview: vOverview, money: vMoney, masters: vMasters, services: vServices, clients: vClients, appts: vAppts, pivot: vPivot}[S.tab] || vOverview;
+  $('#view').innerHTML = fn(R);
+  save();
+}
+function renderStatus() {
+  const out = D.locs.map((l, i) => {
+    const last = D.days.filter((x) => x.l === i).sort((a, b) => b.d - a.d || (b.fin ? 1 : 0) - (a.fin ? 1 : 0))[0];
+    const seen = l.last_seen ? (Date.now() - new Date(l.last_seen).getTime()) / 36e5 : Infinity;
+    if (!last) return `<div><b>${esc(l.name)}</b>: <span class="bad">данных нет</span></div>`;
+    const stale = l.todayN - last.d;
+    const t = last.gen ? String(last.gen).slice(11, 16) : '';
+    const what = last.fin ? `итог за ${fmtD(last.d)}` : `черновик за ${fmtD(last.d)}${t ? ' на ' + t : ''}`;
+    const st = seen >= 24 ? `<span class="bad">агент молчит ${seen === Infinity ? '' : Math.floor(seen) + ' ч'}</span>`
+      : stale > 2 ? `<span class="bad">свежих данных нет ${stale} дн.</span>` : '<span class="ok">● на связи</span>';
+    return `<div><b>${esc(l.name)}</b>: ${what} · ${st}</div>`;
+  });
+  $('#status').innerHTML = out.join('');
+}
+function renderFilters() {
+  const f = $('#filters'); f.hidden = false;
+  const R = range();
+  const opt = (v, n, cur) => `<option value="${esc(v)}"${String(cur) === String(v) ? ' selected' : ''}>${esc(n)}</option>`;
+  f.innerHTML =
+    `<select id="f-period">${PERIODS.map(([k, n]) => opt(k, n, S.period)).join('')}</select>` +
+    (S.period === 'custom' ? `<input type="date" id="f-from" value="${S.from || ds(R.a)}"><input type="date" id="f-to" value="${S.to || ds(R.b)}">` : '') +
+    `<select id="f-loc">${opt('', 'Все салоны', S.loc)}${D.locs.map((l, i) => opt(i, l.name, S.loc)).join('')}</select>` +
+    `<select id="f-master">${opt('', 'Все мастера', S.master)}${D.masters.map((m) => opt(m, m, S.master)).join('')}</select>` +
+    `<div class="period-note">${fmtDY(R.a)} — ${fmtDY(R.b)} (${R.len} дн.) · сравнение с ${fmtDY(R.pa)} — ${fmtDY(R.pb)}${S.master ? ` · мастер: <b>${esc(S.master)}</b>` : ''}</div>`;
+}
+
+function kpi(label, cur, prev, fmt, invert, sub) {
+  return `<div class="kpi"><div class="l">${esc(label)}</div><div class="v">${fmt(cur)}</div><div class="d">${delta(cur, prev, invert)} <span class="mut">было ${fmt(prev)}</span>${sub ? `<div class="mut">${sub}</div>` : ''}</div></div>`;
+}
+
+// Обзор
+function vOverview(R) {
+  const p = pick(D.pays, R.a, R.b), pp = pick(D.pays, R.pa, R.pb);
+  const w = pick(D.work, R.a, R.b), wp = pick(D.work, R.pa, R.pb);
+  const P = total(p, 'pays'), PP = total(pp, 'pays'), Wt = total(w, 'work'), WP = total(wp, 'work');
+  const typeSum = (rows, t) => rows.filter((r) => r.t === t).reduce((s, r) => s + r.s, 0);
+  const svcQ = (rows) => rows.filter((r) => r.t === 'Услуги').reduce((s, r) => s + r.q, 0);
+  const ser = series(p, 'pays', 'sum', R.a, R.b, 'auto');
+  const byM = [...group(w, 'work', (r) => r.m)].map(([k, a]) => [k, a.s]).sort((x, y) => y[1] - x[1]);
+  const byS = [...group(w.filter((r) => r.t === 'Услуги'), 'work', (r) => r.n)].map(([k, a]) => [k, a.s, `${nf0.format(a.q)} шт.`]).sort((x, y) => y[1] - x[1]);
+  const byK = [...group(p, 'pays', (r) => r.k)].map(([k, a]) => [k, a.s, P.s ? `${nf0.format(a.s / P.s * 100)}%` : '']).sort((x, y) => y[1] - x[1]);
+  const byL = [...group(p, 'pays', (r) => r.l)].map(([k, a]) => [D.locs[k]?.name ?? '?', a.s]).sort((x, y) => y[1] - x[1]);
+  return `
+  <div class="kpis" style="margin:8px 6px 12px">
+    ${kpi('Выручка (оплаты)', P.s, PP.s, F.money)}
+    ${kpi('Визитов', P.vis.size, PP.vis.size, F.num)}
+    ${kpi('Клиентов', P.cl.size, PP.cl.size, F.num)}
+    ${kpi('Средний чек', P.vis.size ? P.s / P.vis.size : null, PP.vis.size ? PP.s / PP.vis.size : null, F.money)}
+    ${kpi('Выработка мастеров', Wt.s, WP.s, F.money)}
+    ${kpi('Услуг оказано', svcQ(w), svcQ(wp), F.num)}
+    ${kpi('Часов работы', Wt.sec / 3600, WP.sec / 3600, F.num1)}
+    ${kpi('₸ в час работы', Wt.sec ? Wt.ss / (Wt.sec / 3600) : null, WP.sec ? WP.ss / (WP.sec / 3600) : null, F.money)}
+    ${kpi('Продажи товаров', typeSum(w, 'Товары'), typeSum(wp, 'Товары'), F.money)}
+    ${kpi('Материалы', typeSum(w, 'Материалы'), typeSum(wp, 'Материалы'), F.money)}
+    ${kpi('Скидки', Wt.f - Wt.s, WP.f - WP.s, F.money, true)}
+    ${kpi('Выручка в день', P.days.size ? P.s / P.days.size : null, PP.days.size ? PP.s / PP.days.size : null, F.money, false, `${P.days.size} дн. с оплатами`)}
+  </div>
+  <section class="card"><h2>Выручка по ${ser.g === 'day' ? 'дням' : ser.g === 'week' ? 'неделям' : 'месяцам'}</h2>${bars(ser.points)}</section>
+  <div class="grid2">
+    <section class="card"><h2>Мастера — выработка</h2>${hbars(byM)}<p class="hint">Подробно — во вкладке «Мастера».</p></section>
+    <section class="card"><h2>Топ услуг</h2>${hbars(byS)}</section>
+    <section class="card"><h2>Как платят</h2>${hbars(byK)}</section>
+    ${S.loc === '' && D.locs.length > 1 ? `<section class="card"><h2>По салонам</h2>${hbars(byL)}</section>` : ''}
+  </div>
+  <p class="hint" style="margin:0 12px">«Выручка» — принятые оплаты (включая «за счёт фирмы»). «Выработка» — сумма услуг, товаров и материалов по мастерам; может немного отличаться от выручки.</p>`;
+}
+
+// Деньги
+function vMoney(R) {
+  const p = pick(D.pays, R.a, R.b), pp = pick(D.pays, R.pa, R.pb);
+  const w = pick(D.work, R.a, R.b);
+  const P = total(p, 'pays');
+  const ser = series(p, 'pays', 'sum', R.a, R.b, S.gran);
+  // по месяцам
+  const mAll = pick(D.pays, Math.min(R.a, R.pa), R.b);
+  const kinds = [...new Set(D.pays.map((r) => r.k))];
+  const bym = group(p, 'pays', (r) => ym(r.d));
+  const monthRows = [...bym].map(([k, a]) => {
+    const kk = {}; for (const r of p) if (ym(r.d) === k) kk[r.k] = (kk[r.k] || 0) + r.s;
+    return {k, a, kk};
+  }).sort((x, y) => x.k - y.k);
+  monthRows.forEach((r, i) => { r.prev = i ? monthRows[i - 1].a.s : (group(pick(D.pays, ymStart(r.k - 1), ymStart(r.k) - 1), 'pays', () => 1).get(1)?.s ?? null); });
+  const mt = table([
+    {h: 'Месяц', v: (r) => r.k, f: (v) => fmtM(v)},
+    {h: 'Выручка', v: (r) => r.a.s, f: 'money', num: true},
+    {h: 'к прошл. мес.', v: (r) => r.prev ? (r.a.s - r.prev) / r.prev * 100 : null, f: (v, r) => delta(r.a.s, r.prev), num: true},
+    {h: 'Визитов', v: (r) => r.a.vis.size, f: 'num', num: true},
+    {h: 'Клиентов', v: (r) => r.a.cl.size, f: 'num', num: true},
+    {h: 'Ср. чек', v: (r) => r.a.vis.size ? r.a.s / r.a.vis.size : null, f: 'money', num: true},
+    {h: 'В день', v: (r) => r.a.days.size ? r.a.s / r.a.days.size : null, f: 'money', num: true},
+    ...kinds.map((k) => ({h: k, v: (r) => r.kk[k] || 0, f: 'money', num: true})),
+  ], monthRows, {sort: 0, dir: 1, csv: true});
+  // по дням недели
+  const daysInPeriod = {}; for (let d = R.a; d <= R.b; d++) daysInPeriod[wd(d)] = (daysInPeriod[wd(d)] || 0) + 1;
+  const byW = group(p, 'pays', (r) => wd(r.d));
+  const wdPoints = WD.map((n, i) => { const a = byW.get(i); const v = a ? a.s / (daysInPeriod[i] || 1) : 0; return {label: n, value: v, cap: `${n}: в среднем ${F.money(v)} в день, всего ${F.money(a?.s || 0)}, визитов ${a?.vis.size || 0}`}; });
+  // виды оплаты
+  const byK = group(p, 'pays', (r) => r.k), byKp = group(pp, 'pays', (r) => r.k);
+  const kt = table([
+    {h: 'Вид оплаты', v: (r) => r[0]}, {h: 'Сумма', v: (r) => r[1].s, f: 'money', num: true},
+    {h: 'Доля', v: (r) => P.s ? r[1].s / P.s * 100 : null, f: 'pct', num: true}, {h: 'Оплат', v: (r) => r[1].n, f: 'num', num: true},
+    {h: 'Средняя оплата', v: (r) => r[1].n ? r[1].s / r[1].n : null, f: 'money', num: true},
+    {h: 'Изм.', v: (r) => r[1].s, f: (v, r) => delta(r[1].s, byKp.get(r[0])?.s ?? 0), num: true},
+  ], [...byK], {sort: 1, total: true});
+  // скидки
+  const discM = [...group(w, 'work', (r) => r.m)].map(([k, a]) => [k, a.f - a.s, a.f ? `${nf1.format((a.f - a.s) / a.f * 100)}%` : '']).filter((x) => x[1] > 0).sort((x, y) => y[1] - x[1]);
+  const discS = [...group(w, 'work', (r) => r.n)].map(([k, a]) => [k, a.f - a.s, a.f ? `${nf1.format((a.f - a.s) / a.f * 100)}%` : '']).filter((x) => x[1] > 0).sort((x, y) => y[1] - x[1]);
+  const Wt = total(w, 'work');
+  // сертификаты
+  const cert = p.filter((r) => r.cert);
+  // кассы
+  const cashRows = D.cash.filter((r) => r.d >= R.a && r.d <= R.b && inLoc(r));
+  const lastCash = new Map(); for (const r of cashRows) { const key = r.l + '|' + r.k; const cur = lastCash.get(key); if (!cur || r.d > cur.d) lastCash.set(key, r); }
+  const cashStat = [...lastCash.values()].map((r) => {
+    const all = cashRows.filter((x) => x.l === r.l && x.k === r.k).map((x) => x.s);
+    return {...r, min: Math.min(...all), max: Math.max(...all)};
+  });
+  // салоны
+  const byL = group(p, 'pays', (r) => r.l), byLp = group(pp, 'pays', (r) => r.l);
+  const gopt = [['auto', 'авто'], ['day', 'дни'], ['week', 'недели'], ['month', 'месяцы']].map(([k, n]) => `<button class="chip ${S.gran === k ? 'on' : ''}" data-gran="${k}">${n}</button>`).join(' ');
+  return `
+  <section class="card"><h2>Выручка: ${F.money(P.s)} ${delta(P.s, total(pp, 'pays').s)}</h2><div class="row">${gopt}</div>${bars(ser.points)}</section>
+  <section class="card"><h2>По месяцам</h2>${mt}<p class="hint">Месяцы, попавшие в выбранный период. Для полной картины выберите «Вся история».</p></section>
+  <div class="grid2">
+    <section class="card"><h2>По дням недели (в среднем за день)</h2>${bars(wdPoints, {labels: 7})}</section>
+    <section class="card"><h2>Виды оплаты</h2>${kt}</section>
+    <section class="card"><h2>Скидки: ${F.money(Wt.f - Wt.s)} <span class="mut">(${Wt.f ? nf1.format((Wt.f - Wt.s) / Wt.f * 100) : 0}% от цены)</span></h2><h3>По мастерам</h3>${hbars(discM, F.money)}<h3>По услугам</h3>${hbars(discS, F.money)}</section>
+    <section class="card"><h2>Кассы</h2>${cashStat.length ? table([
+      {h: 'Касса', v: (r) => (D.locs.length > 1 ? D.locs[r.l]?.name + ' · ' : '') + r.k}, {h: 'Остаток', v: (r) => r.s, f: 'money', num: true},
+      {h: 'на дату', v: (r) => r.d, f: (v) => fmtD(v), num: true}, {h: 'Мин.', v: (r) => r.min, f: 'money', num: true}, {h: 'Макс.', v: (r) => r.max, f: 'money', num: true},
+    ], cashStat) : '<p class="hint">Нет данных по кассам за период.</p>'}
+    ${cert.length ? `<h3>Оплаты сертификатами</h3>${hbars([...group(cert, 'pays', (r) => r.cert)].map(([k, a]) => [k, a.s]))}` : '<p class="hint">Оплат сертификатами за период нет.</p>'}</section>
+    ${D.locs.length > 1 && S.loc === '' ? `<section class="card"><h2>По салонам</h2>${table([
+      {h: 'Салон', v: (r) => D.locs[r[0]]?.name}, {h: 'Выручка', v: (r) => r[1].s, f: 'money', num: true},
+      {h: 'Изм.', v: (r) => r[1].s, f: (v, r) => delta(r[1].s, byLp.get(r[0])?.s ?? 0), num: true},
+      {h: 'Визитов', v: (r) => r[1].vis.size, f: 'num', num: true}, {h: 'Ср. чек', v: (r) => r[1].vis.size ? r[1].s / r[1].vis.size : null, f: 'money', num: true},
+    ], [...byL], {sort: 1})}</section>` : ''}
+  </div>`;
+}
+
+// Мастера
+function vMasters(R) {
+  const w = pick(D.work, R.a, R.b, {noMaster: true}), wp = pick(D.work, R.pa, R.pb, {noMaster: true});
+  const p = pick(D.pays, R.a, R.b, {noMaster: true});
+  const gw = group(w, 'work', (r) => r.m), gwp = group(wp, 'work', (r) => r.m), gp = group(p, 'pays', (r) => r.m);
+  const T = total(w, 'work');
+  const typeBy = {}; for (const r of w) { typeBy[r.m] ??= {}; typeBy[r.m][r.t] = (typeBy[r.m][r.t] || 0) + r.s; }
+  const rows = [...new Set([...gw.keys(), ...gp.keys()])].map((m) => ({m, a: gw.get(m) || acc(), pa: gwp.get(m), pay: gp.get(m) || acc(), ty: typeBy[m] || {}}));
+  const tbl = table([
+    {h: 'Мастер', v: (r) => r.m, f: (v) => `${esc(v)}${S.master === v ? ' ✓' : ''}`},
+    {h: 'Выработка', v: (r) => r.a.s, f: 'money', num: true},
+    {h: 'Изм.', v: (r) => r.pa ? (r.a.s - r.pa.s) / (r.pa.s || 1) : null, f: (v, r) => delta(r.a.s, r.pa?.s ?? 0), num: true},
+    {h: 'Доля', v: (r) => T.s ? r.a.s / T.s * 100 : null, f: 'pct', num: true},
+    {h: 'Услуги', v: (r) => r.ty['Услуги'] || 0, f: 'money', num: true},
+    {h: 'Товары', v: (r) => r.ty['Товары'] || 0, f: 'money', num: true},
+    {h: 'Материалы', v: (r) => r.ty['Материалы'] || 0, f: 'money', num: true},
+    {h: 'Услуг, шт.', v: (r) => r.a.sq, f: 'num', num: true},
+    {h: 'Часы', v: (r) => r.a.sec / 3600, f: 'num1', num: true},
+    {h: '₸ в час', v: (r) => r.a.sec ? r.a.ss / (r.a.sec / 3600) : null, f: 'money', num: true},
+    {h: 'Дней', v: (r) => r.a.days.size, f: 'num', num: true},
+    {h: 'В день', v: (r) => r.a.days.size ? r.a.s / r.a.days.size : null, f: 'money', num: true},
+    {h: 'Клиентов', v: (r) => r.pay.cl.size, f: 'num', num: true},
+    {h: 'Визитов', v: (r) => r.pay.vis.size, f: 'num', num: true},
+    {h: 'Ср. чек', v: (r) => r.pay.vis.size ? r.pay.s / r.pay.vis.size : null, f: 'money', num: true},
+    {h: 'Скидки', v: (r) => r.a.f - r.a.s, f: 'money', num: true},
+  ], rows, {sort: 1, total: false, csv: true, onRow: (r) => { S.master = S.master === r.m ? '' : r.m; render(); }});
+  // матрица мастер × месяц
+  const months = []; for (let k = ym(R.a); k <= ym(R.b); k++) months.push(k);
+  const mm = {}; for (const r of w) { mm[r.m] ??= {}; mm[r.m][ym(r.d)] = (mm[r.m][ym(r.d)] || 0) + r.s; }
+  const matrix = months.length > 1 && months.length <= 24 ? table([
+    {h: 'Мастер', v: (r) => r[0]},
+    ...months.map((k) => ({h: fmtM(k), v: (r) => r[1][k] || 0, f: 'money', num: true})),
+    {h: 'Всего', v: (r) => Object.values(r[1]).reduce((s, x) => s + x, 0), f: 'money', num: true},
+  ], Object.entries(mm), {sort: months.length + 1, csv: true}) : '';
+  let detail = '';
+  if (S.master) {
+    const m = S.master;
+    const wm = w.filter((r) => r.m === m), pm = p.filter((r) => r.m === m);
+    const svc = [...group(wm, 'work', (r) => r.n)].map(([k, a]) => [k, a.s, `${nf0.format(a.q)} шт.`]).sort((x, y) => y[1] - x[1]);
+    const cls = [...group(pm, 'pays', (r) => r.c || '—')].map(([k, a]) => [k, a.s, `${a.vis.size} виз.`]).sort((x, y) => y[1] - x[1]);
+    const byWd = group(wm, 'work', (r) => wd(r.d));
+    const ser = series(wm, 'work', 'sum', R.a, R.b, 'auto');
+    detail = `<section class="card"><h2>${esc(m)} — подробно <button class="btn" data-clear-master>× снять выбор</button></h2>
+      ${bars(ser.points)}
+      <div class="grid2"><div><h3>Услуги и товары</h3>${hbars(svc, F.money, 15)}</div><div><h3>Клиенты (по оплатам)</h3>${hbars(cls, F.money, 15)}</div></div>
+      <h3>По дням недели</h3>${bars(WD.map((n, i) => ({label: n, value: byWd.get(i)?.s || 0, cap: `${n}: ${F.money(byWd.get(i)?.s || 0)}, дней ${byWd.get(i)?.days.size || 0}`})), {labels: 7, h: 120})}
+    </section>`;
+  }
+  return `${detail}<section class="card"><h2>Мастера</h2>${tbl}<p class="hint">Нажмите на мастера — откроется подробный разбор (и фильтр по нему на других вкладках). Клиенты, визиты и средний чек — по оплатам, где указан мастер.</p></section>
+  ${matrix ? `<section class="card"><h2>Выработка по месяцам</h2>${matrix}</section>` : ''}`;
+}
+
+// Услуги
+function vServices(R) {
+  const all = pick(D.work, R.a, R.b), allp = pick(D.work, R.pa, R.pb);
+  const fT = (r) => S.svcType === 'Все' || r.t === S.svcType;
+  const w = all.filter(fT), wp = allp.filter(fT);
+  const key = S.svcVariant ? DIMS.variant[1] : (r) => r.n;
+  const g = group(w, 'work', key), gp = group(wp, 'work', key);
+  const T = total(w, 'work');
+  const mastersBy = {}; for (const r of w) { const k = key(r); (mastersBy[k] ??= new Set()).add(r.m); }
+  const rows = [...g].map(([k, a]) => ({k, a, pa: gp.get(k), ms: mastersBy[k]?.size || 0}));
+  const tbl = table([
+    {h: S.svcType === 'Товары' ? 'Товар' : 'Услуга', v: (r) => r.k, f: (v) => `${esc(v)}${S.item === v ? ' ✓' : ''}`},
+    {h: 'Сумма', v: (r) => r.a.s, f: 'money', num: true},
+    {h: 'Изм.', v: (r) => r.a.s, f: (v, r) => delta(r.a.s, r.pa?.s ?? 0), num: true},
+    {h: 'Доля', v: (r) => T.s ? r.a.s / T.s * 100 : null, f: 'pct', num: true},
+    {h: 'Кол-во', v: (r) => r.a.q, f: 'num1', num: true},
+    {h: 'Ср. цена', v: (r) => r.a.q ? r.a.s / r.a.q : null, f: 'money', num: true},
+    {h: 'Ср. время, мин', v: (r) => r.a.q && r.a.sec ? r.a.sec / 60 / r.a.q : null, f: 'num', num: true},
+    {h: '₸ в час', v: (r) => r.a.sec ? r.a.s / (r.a.sec / 3600) : null, f: 'money', num: true},
+    {h: 'Скидки', v: (r) => r.a.f - r.a.s, f: 'money', num: true},
+    {h: 'Мастеров', v: (r) => r.ms, f: 'num', num: true},
+    {h: 'Дней', v: (r) => r.a.days.size, f: 'num', num: true},
+  ], rows, {sort: 1, csv: true, onRow: (r) => { S.item = S.item === r.k ? '' : r.k; render(); }});
+  const types = ['Услуги', 'Товары', 'Материалы', 'Все'].map((t) => `<button class="chip ${S.svcType === t ? 'on' : ''}" data-svctype="${t}">${t}</button>`).join(' ');
+  const varChip = `<button class="chip ${S.svcVariant ? 'on' : ''}" data-svcvar>с вариантами</button>`;
+  let detail = '';
+  if (S.item && g.has(S.item)) {
+    const wi = w.filter((r) => key(r) === S.item);
+    const ms = [...group(wi, 'work', (r) => r.m)].map(([k, a]) => [k, a.s, `${nf0.format(a.q)} шт., ${a.q ? nf0.format(a.s / a.q) : '—'} ₸/шт.`]).sort((x, y) => y[1] - x[1]);
+    const ser = series(wi, 'work', 'sum', R.a, R.b, 'auto');
+    const byWd = group(wi, 'work', (r) => wd(r.d));
+    detail = `<section class="card"><h2>${esc(S.item)} <button class="btn" data-clear-item>×</button></h2>${bars(ser.points)}
+      <h3>Кто делает</h3>${hbars(ms, F.money, 20)}
+      <h3>По дням недели</h3>${bars(WD.map((n, i) => ({label: n, value: byWd.get(i)?.q || 0, cap: `${n}: ${nf1.format(byWd.get(i)?.q || 0)} шт., ${F.money(byWd.get(i)?.s || 0)}`})), {labels: 7, h: 110})}</section>`;
+  }
+  // матрица топ-15 × месяц
+  const months = []; for (let k = ym(R.a); k <= ym(R.b); k++) months.push(k);
+  const top = rows.sort((x, y) => y.a.s - x.a.s).slice(0, 15).map((r) => r.k);
+  const mm = {}; for (const r of w) { const k = key(r); if (!top.includes(k)) continue; mm[k] ??= {}; mm[k][ym(r.d)] = (mm[k][ym(r.d)] || 0) + r.q; }
+  const matrix = months.length > 1 && months.length <= 24 ? table([
+    {h: 'Позиция (кол-во)', v: (r) => r[0]}, ...months.map((k) => ({h: fmtM(k), v: (r) => r[1][k] || 0, f: 'num1', num: true})),
+  ], Object.entries(mm), {sort: months.length, csv: true}) : '';
+  return `${detail}<section class="card"><h2>${S.svcType === 'Все' ? 'Услуги, товары и материалы' : S.svcType}: ${F.money(T.s)}</h2><div class="row">${types} ${varChip}</div>${tbl}<p class="hint">Нажмите на строку — кто её делает и как меняется спрос. «₸ в час» — по длительности из 1С (есть только у услуг).</p></section>
+  ${matrix ? `<section class="card"><h2>Спрос по месяцам (топ-15, количество)</h2>${matrix}</section>` : ''}`;
+}
+
+// Клиенты
+function vClients(R) {
+  const allP = D.pays.filter((r) => inLoc(r) && inM(r) && r.c);
+  const p = allP.filter((r) => r.d >= R.a && r.d <= R.b), pp = allP.filter((r) => r.d >= R.pa && r.d <= R.pb);
+  const histStart = D.pays.length ? Math.min(...D.pays.map((r) => r.d)) : D.today;
+  // история по клиенту (всё время, с учётом фильтров салона/мастера)
+  const H = new Map();
+  for (const r of allP) {
+    let h = H.get(r.c); if (!h) H.set(r.c, h = {days: new Set(), s: 0, ms: {}});
+    h.days.add(r.d); h.s += r.s; h.ms[r.m] = (h.ms[r.m] || 0) + r.s;
+  }
+  for (const h of H.values()) { const d = [...h.days].sort((a, b) => a - b); h.first = d[0]; h.last = d[d.length - 1]; h.n = d.length; h.int = d.length > 1 ? (h.last - h.first) / (d.length - 1) : null; h.main = Object.entries(h.ms).sort((a, b) => b[1] - a[1])[0]?.[0]; }
+  const g = group(p, 'pays', (r) => r.c);
+  const P = total(p, 'pays'), PP = total(pp, 'pays');
+  const reliable = R.a - histStart >= 30;
+  const isNew = (c, a, b) => { const h = H.get(c); return h && h.first >= a && h.first <= b; };
+  const newC = [...g.keys()].filter((c) => isNew(c, R.a, R.b)).length;
+  const newCp = [...group(pp, 'pays', (r) => r.c).keys()].filter((c) => isNew(c, R.pa, R.pb)).length;
+  const back = P.cl.size - newC;
+  const rows = [...g].map(([c, a]) => ({c, a, h: H.get(c)}));
+  const q = (S.clientQ || '').toLowerCase();
+  const tbl = table([
+    {h: 'Клиент', v: (r) => r.c},
+    {h: 'Сумма', v: (r) => r.a.s, f: 'money', num: true},
+    {h: 'Визитов', v: (r) => r.a.vis.size, f: 'num', num: true},
+    {h: 'Ср. чек', v: (r) => r.a.vis.size ? r.a.s / r.a.vis.size : null, f: 'money', num: true},
+    {h: 'Последний визит', v: (r) => r.h.last, f: (v) => fmtDY(v), num: true},
+    {h: 'Дней назад', v: (r) => D.today - r.h.last, f: 'num', num: true},
+    {h: 'Первый визит*', v: (r) => r.h.first, f: (v) => fmtDY(v), num: true},
+    {h: 'Всего визитов*', v: (r) => r.h.n, f: 'num', num: true},
+    {h: 'Всего потратил*', v: (r) => r.h.s, f: 'money', num: true},
+    {h: 'Ходит раз в, дн.', v: (r) => r.h.int, f: 'num', num: true},
+    {h: 'Основной мастер', v: (r) => r.h.main},
+  ], q ? rows.filter((r) => r.c.toLowerCase().includes(q)) : rows, {sort: 1, csv: true});
+  // перестали ходить: ≥2 визитов, не были дольше max(2×интервал, 30) дней, не больше года
+  const lost = [...H].map(([c, h]) => ({c, h, since: D.today - h.last}))
+    .filter((x) => x.h.n >= 2 && x.since > Math.max(2 * x.h.int, 30) && x.since <= 365)
+    .sort((a, b) => b.h.s - a.h.s);
+  const lostT = table([
+    {h: 'Клиент', v: (r) => r.c}, {h: 'Потратил*', v: (r) => r.h.s, f: 'money', num: true}, {h: 'Визитов*', v: (r) => r.h.n, f: 'num', num: true},
+    {h: 'Ходил раз в, дн.', v: (r) => r.h.int, f: 'num', num: true}, {h: 'Не был, дн.', v: (r) => r.since, f: 'num', num: true},
+    {h: 'Последний визит', v: (r) => r.h.last, f: (v) => fmtDY(v), num: true}, {h: 'Мастер', v: (r) => r.h.main},
+  ], lost, {sort: 1, limit: 30, csv: true});
+  // спящие из 1С
+  const sl = [];
+  for (const [lid, s] of Object.entries(D.sleeping)) {
+    const l = D.locs.findIndex((x) => x.id === lid);
+    if (S.loc !== '' && l !== +S.loc) continue;
+    for (const c of s.clients || []) sl.push({l, c: c[0], s: +c[1], n: +c[2], last: c[3] ? dn(c[3]) : null, thr: s.threshold, total: s.total, date: s.date});
+  }
+  const slT = sl.length ? table([
+    {h: 'Клиент', v: (r) => r.c}, ...(D.locs.length > 1 ? [{h: 'Салон', v: (r) => D.locs[r.l]?.name}] : []),
+    {h: 'Сумма', v: (r) => r.s, f: 'money', num: true}, {h: 'Визитов', v: (r) => r.n, f: 'num', num: true},
+    {h: 'Последний визит', v: (r) => r.last, f: (v) => v ? fmtDY(v) : '—', num: true}, {h: 'Не был, дн.', v: (r) => r.last ? D.today - r.last : null, f: 'num', num: true},
+  ], sl, {sort: 1, limit: 20}) : '<p class="hint">Нет данных.</p>';
+  // по мастерам
+  const byM = {};
+  for (const r of p) { (byM[r.m] ??= new Map()).set(r.c, ((byM[r.m].get(r.c)) || 0) + 1); }
+  const mt = table([
+    {h: 'Мастер', v: (r) => r[0]}, {h: 'Клиентов', v: (r) => r[1].size, f: 'num', num: true},
+    {h: 'Постоянных*', v: (r) => [...r[1].keys()].filter((c) => (H.get(c)?.n || 0) >= 2).length, f: 'num', num: true},
+    {h: '% постоянных', v: (r) => r[1].size ? [...r[1].keys()].filter((c) => (H.get(c)?.n || 0) >= 2).length / r[1].size * 100 : null, f: 'pct', num: true},
+    {h: 'Новых', v: (r) => [...r[1].keys()].filter((c) => isNew(c, R.a, R.b)).length, f: 'num', num: true},
+  ], Object.entries(byM).filter(([m]) => m !== '—'), {sort: 1});
+  const freq = {}; for (const a of g.values()) { const n = a.vis.size; const k = n >= 5 ? '5+' : String(n); freq[k] = (freq[k] || 0) + 1; }
+  return `
+  <div class="kpis" style="margin:8px 6px 12px">
+    ${kpi('Клиентов', P.cl.size, PP.cl.size, F.num)}
+    ${kpi('Новых*', newC, newCp, F.num, false, reliable ? '' : 'история короткая — оценка завышена')}
+    ${kpi('Вернувшихся', back, PP.cl.size - newCp, F.num)}
+    ${kpi('Визитов на клиента', P.cl.size ? P.vis.size / P.cl.size : null, PP.cl.size ? PP.vis.size / PP.cl.size : null, F.num1)}
+    ${kpi('Тратит клиент за период', P.cl.size ? P.s / P.cl.size : null, PP.cl.size ? PP.s / PP.cl.size : null, F.money)}
+    ${kpi('Перестали ходить', lost.length, null, F.num, true)}
+  </div>
+  <section class="card"><h2>Клиенты за период</h2><div class="row"><input type="search" id="client-q" placeholder="Поиск по имени" value="${esc(S.clientQ || '')}"></div>${tbl}
+  <p class="hint">* — по всей истории в облаке (с ${fmtDY(histStart)}). Визит — день, когда клиент платил.</p></section>
+  <div class="grid2">
+  <section class="card"><h2>Перестали ходить (${lost.length})</h2>${lostT}<p class="hint">Ходили минимум дважды, а теперь не были вдвое дольше обычного (и больше 30 дней).</p></section>
+  <section class="card"><h2>Спящие по данным 1С</h2>${slT}<p class="hint">Топ из 1С: ≥2 визитов, не были 60–365 дней, нет будущей записи.</p></section>
+  <section class="card"><h2>Клиенты мастеров</h2>${mt}</section>
+  <section class="card"><h2>Сколько раз приходили за период</h2>${hbars(['1', '2', '3', '4', '5+'].map((k) => [k === '1' ? '1 раз' : k + ' раза', freq[k] || 0]), F.num)}</section>
+  </div>`;
+}
+
+// Запись
+function vAppts(R) {
+  const all = D.appts.filter((r) => inLoc(r) && inM(r));
+  const up = all.filter((r) => r.d >= D.today).sort((a, b) => a.d - b.d || String(a.start).localeCompare(String(b.start)));
+  const a = all.filter((r) => r.d >= R.a && r.d <= R.b), ap = all.filter((r) => r.d >= R.pa && r.d <= R.pb);
+  const A = total(a, 'appts'), AP = total(ap, 'appts');
+  const since = D.appts.length ? Math.min(...D.appts.map((r) => r.d)) : null;
+  const live = a.filter((r) => r.st !== 'Отменена');
+  const byH = group(live, 'appts', (r) => r.h ?? -1);
+  const hours = []; for (let h = 7; h <= 22; h++) hours.push(h);
+  const byW = group(live, 'appts', (r) => wd(r.d));
+  const mT = table([
+    {h: 'Мастер', v: (r) => r[0]}, {h: 'Заявок', v: (r) => r[1].n, f: 'num', num: true}, {h: 'Выполнено', v: (r) => r[1].done, f: 'num', num: true},
+    {h: 'Запланировано', v: (r) => r[1].plan, f: 'num', num: true}, {h: 'Отменено', v: (r) => r[1].can, f: 'num', num: true},
+    {h: '% отмен', v: (r) => r[1].n ? r[1].can / r[1].n * 100 : null, f: 'pct', num: true}, {h: 'Не дозвонились', v: (r) => r[1].noans, f: 'num', num: true},
+  ], [...group(a, 'appts', (r) => r.m)], {sort: 1});
+  const sT = table([
+    {h: 'Услуга', v: (r) => r[0]}, {h: 'Заявок', v: (r) => r[1].n, f: 'num', num: true}, {h: 'Отменено', v: (r) => r[1].can, f: 'num', num: true},
+    {h: '% отмен', v: (r) => r[1].n ? r[1].can / r[1].n * 100 : null, f: 'pct', num: true},
+  ], [...group(a, 'appts', DIMS.service[1])], {sort: 1, limit: 20});
+  const upHTML = up.length ? (() => {
+    let out = '', cur = null;
+    for (const r of up) {
+      if (r.d !== cur) { if (cur != null) out += '</table>'; cur = r.d; const n = up.filter((x) => x.d === r.d && x.st !== 'Отменена').length; out += `<h3>${fmtD(r.d)} ${WD[wd(r.d)]} — ${n} записей</h3><table>`; }
+      out += `<tr><td class="mut" style="white-space:nowrap">${r.start ? esc(String(r.start).slice(11, 16)) : '—'}</td><td>${esc(r.m)}</td><td>${esc(r.svc)}</td><td class="${r.st === 'Отменена' ? 'bad' : 'mut'}">${esc(r.st)}</td></tr>`;
+    }
+    return out + '</table>';
+  })() : '<p class="hint">Будущих записей в данных нет (агент передаёт записи на ближайший день).</p>';
+  return `
+  <section class="card"><h2>Ближайшие записи</h2>${upHTML}</section>
+  <div class="kpis" style="margin:8px 6px 12px">
+    ${kpi('Заявок за период', A.n, AP.n, F.num)}
+    ${kpi('Выполнено', A.done, AP.done, F.num)}
+    ${kpi('Отменено', A.can, AP.can, F.num, true)}
+    ${kpi('% отмен', A.n ? A.can / A.n * 100 : null, AP.n ? AP.can / AP.n * 100 : null, F.pct, true)}
+    ${kpi('Не дозвонились', A.noans, AP.noans, F.num, true)}
+  </div>
+  <div class="grid2">
+  <section class="card"><h2>Популярные часы (без отмен)</h2>${bars(hours.map((h) => ({label: String(h), value: byH.get(h)?.n || 0, cap: `${h}:00 — ${byH.get(h)?.n || 0} заявок`})), {labels: 16, h: 130})}</section>
+  <section class="card"><h2>По дням недели (без отмен)</h2>${bars(WD.map((n, i) => ({label: n, value: byW.get(i)?.n || 0, cap: `${n}: ${byW.get(i)?.n || 0} заявок`})), {labels: 7, h: 130})}</section>
+  <section class="card"><h2>По мастерам</h2>${mT}</section>
+  <section class="card"><h2>По услугам</h2>${sT}</section>
+  </div>
+  <p class="hint" style="margin:0 12px">Данные о записях есть с ${since ? fmtDY(since) : '—'}: агент передаёт записи на ближайший день, поэтому история короче, чем у выручки.</p>`;
+}
+
+// Конструктор
+function vPivot(R) {
+  const pv = S.pv;
+  if (!MEAS[pv.src]) pv.src = 'work';
+  const dimOk = (k) => !DIMS[k][4] || DIMS[k][4].includes(pv.src);
+  if (!dimOk(pv.rows)) pv.rows = 'master';
+  if (pv.cols && !dimOk(pv.cols)) pv.cols = '';
+  if (!MEAS[pv.src][pv.meas]) pv.meas = Object.keys(MEAS[pv.src])[0];
+  const rowsData = pick(D[pv.src], R.a, R.b);
+  const rowsPrev = pick(D[pv.src], R.pa, R.pb);
+  const [, rk, rl] = DIMS[pv.rows];
+  const [mName, mv, mf] = MEAS[pv.src][pv.meas];
+  const lab = (d, k) => (DIMS[d][2] ? DIMS[d][2](k) : k);
+  let html;
+  if (!pv.cols) {
+    const g = group(rowsData, pv.src, rk), gp = group(rowsPrev, pv.src, rk);
+    const T = total(rowsData, pv.src);
+    const timeDim = DIMS[pv.rows][3] === 'time';
+    const cols = [
+      {h: DIMS[pv.rows][0], v: (r) => lab(pv.rows, r[0]), sv: (r) => timeDim ? r[0] : lab(pv.rows, r[0])},
+      {h: mName, v: (r) => mv(r[1]), f: mf, num: true, tot: () => mv(T)},
+    ];
+    if (['money', 'num', 'num1'].includes(mf) && !['avg', 'perh', 'check', 'perday', 'discp', 'canp'].includes(pv.meas)) cols.push({h: 'Доля', v: (r) => mv(T) ? mv(r[1]) / mv(T) * 100 : null, f: 'pct', num: true});
+    if (!timeDim) cols.push({h: 'Изм. к прошл. периоду', v: (r) => { const p = gp.get(r[0]); return p ? mv(p) : null; }, f: (v, r) => delta(mv(r[1]), gp.get(r[0]) ? mv(gp.get(r[0])) : 0), num: true});
+    const data = [...g];
+    html = table(cols, data, {sort: timeDim ? 0 : 1, dir: timeDim ? 1 : -1, limit: pv.top || 0, total: true, csv: true});
+    if (data.length && data.length <= 60) {
+      const pts = (timeDim ? data.slice().sort((a, b) => a[0] - b[0]) : data.slice().sort((a, b) => (mv(b[1]) || 0) - (mv(a[1]) || 0))).map(([k, a]) => [lab(pv.rows, k), mv(a) || 0]);
+      html = (timeDim ? bars(pts.map(([l, v]) => ({label: l, value: Math.max(0, v), cap: `${l}: ${F[mf](v)}`}))) : hbars(pts, F[mf], 15)) + html;
+    }
+  } else {
+    const [, ck] = DIMS[pv.cols];
+    const cells = new Map(), rowsT = new Map(), colsT = new Map();
+    for (const r of rowsData) {
+      const rks = [].concat(rk(r)), cks = [].concat(ck(r));
+      for (const a of rks) for (const b of cks) {
+        const key = a + '\u0001' + b;
+        let x = cells.get(key); if (!x) cells.set(key, x = acc()); ADD[pv.src](x, r);
+      }
+      for (const a of rks) { let x = rowsT.get(a); if (!x) rowsT.set(a, x = acc()); ADD[pv.src](x, r); }
+      for (const b of cks) { let x = colsT.get(b); if (!x) colsT.set(b, x = acc()); ADD[pv.src](x, r); }
+    }
+    const ctime = DIMS[pv.cols][3] === 'time';
+    let colKeys = [...colsT.keys()];
+    colKeys.sort(ctime ? (a, b) => a - b : (a, b) => (mv(colsT.get(b)) || 0) - (mv(colsT.get(a)) || 0));
+    const tooMany = colKeys.length > 40;
+    if (tooMany) colKeys = colKeys.slice(0, 40);
+    const T = total(rowsData, pv.src);
+    const rtime = DIMS[pv.rows][3] === 'time';
+    const cols = [
+      {h: DIMS[pv.rows][0], v: (r) => lab(pv.rows, r), sv: (r) => rtime ? r : lab(pv.rows, r)},
+      ...colKeys.map((c) => ({h: lab(pv.cols, c), v: (r) => { const x = cells.get(r + '\u0001' + c); return x ? mv(x) : null; }, f: mf, num: true, tot: () => mv(colsT.get(c))})),
+      {h: 'Всего', v: (r) => mv(rowsT.get(r)), f: mf, num: true, tot: () => mv(T)},
+    ];
+    html = table(cols, [...rowsT.keys()], {sort: rtime ? 0 : colKeys.length + 1, dir: rtime ? 1 : -1, limit: pv.top || 0, total: true, csv: true}) + (tooMany ? '<p class="hint">Показаны первые 40 столбцов.</p>' : '');
+  }
+  const opt = (v, n, cur) => `<option value="${v}"${cur === v ? ' selected' : ''}>${esc(n)}</option>`;
+  const dimOpts = (cur, allowNone) => (allowNone ? opt('', '— нет —', cur) : '') + Object.entries(DIMS).filter(([k]) => dimOk(k)).map(([k, d]) => opt(k, d[0], cur)).join('');
+  return `<section class="card"><h2>Конструктор отчётов</h2>
+    <div class="row"><label>Данные</label><select id="pv-src">${Object.entries(SRC).map(([k, n]) => opt(k, n, pv.src)).join('')}</select>
+    <label>Показатель</label><select id="pv-meas">${Object.entries(MEAS[pv.src]).map(([k, m]) => opt(k, m[0], pv.meas)).join('')}</select></div>
+    <div class="row"><label>Строки</label><select id="pv-rows">${dimOpts(pv.rows)}</select>
+    <label>Столбцы</label><select id="pv-cols">${dimOpts(pv.cols, true)}</select>
+    <label>Строк</label><select id="pv-top">${[[10, '10'], [30, '30'], [100, '100'], [0, 'все']].map(([v, n]) => `<option value="${v}"${+pv.top === v ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
+    <div class="row">${[
+      ['Мастер × месяц', 'work', 'master', 'month', 'sum'], ['Услуга × мастер', 'work', 'item', 'master', 'qty'], ['Мастер × день недели', 'work', 'master', 'weekday', 'sum'],
+      ['Клиент × мастер', 'pays', 'client', 'master', 'sum'], ['Вид оплаты × месяц', 'pays', 'kind', 'month', 'sum'], ['Средний чек по мастерам', 'pays', 'master', '', 'check'],
+      ['₸ в час по мастерам', 'work', 'master', '', 'perh'], ['Скидки × мастер', 'work', 'master', 'type', 'disc'], ['Отмены по мастерам', 'appts', 'master', 'state', 'n'],
+      ['Час × день недели', 'appts', 'hour', 'weekday', 'n'], ['Салон × месяц', 'pays', 'loc', 'month', 'sum'],
+    ].map(([n, s, r, c, m]) => `<button class="chip" data-preset="${s}|${r}|${c}|${m}">${n}</button>`).join(' ')}</div>
+    <p class="hint">Готовые варианты — кнопками выше; любые другие сочетания — выпадающими списками. Период, салон и мастер берутся из фильтров вверху. Нажмите на заголовок столбца для сортировки.</p>
+  </section>
+  <section class="card">${html}</section>`;
+}
+
+// ── события ────────────────────────────────────────────────────────────
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-tab],[data-sort],[data-more],[data-csv],[data-row],[data-cap],[data-gran],[data-svctype],[data-svcvar],[data-preset],[data-clear-master],[data-clear-item]');
+  if (!t) return;
+  if (t.dataset.cap != null) { const c = t.closest('.chart')?.querySelector('.cap'); if (c) c.textContent = t.dataset.cap; return; }
+  if (t.dataset.tab) { S.tab = t.dataset.tab; S.item = ''; render(); window.scrollTo({top: 0}); return; }
+  const wrap = t.closest('[data-tbl]');
+  if (t.dataset.sort != null && wrap) { const tb = TBL[wrap.dataset.tbl]; const i = +t.dataset.sort; tb.dir = tb.sort === i ? -tb.dir : (tb.cols[i].num ? -1 : 1); tb.sort = i; wrap.innerHTML = tableHTML(wrap.dataset.tbl); return; }
+  if (t.dataset.more) { TBL[t.dataset.more].limit = 0; t.closest('[data-tbl]').innerHTML = tableHTML(t.dataset.more); return; }
+  if (t.dataset.csv) { tableCSV(t.dataset.csv); return; }
+  if (t.dataset.row != null && wrap) { const tb = TBL[wrap.dataset.tbl]; tb.onRow?.(tb.rows[+t.dataset.row]); return; }
+  if (t.dataset.gran) { S.gran = t.dataset.gran; render(); return; }
+  if (t.dataset.svctype) { S.svcType = t.dataset.svctype; S.item = ''; render(); return; }
+  if (t.dataset.svcvar != null) { S.svcVariant = !S.svcVariant; S.item = ''; render(); return; }
+  if (t.dataset.preset) { const [src, rows, cols, meas] = t.dataset.preset.split('|'); Object.assign(S.pv, {src, rows, cols, meas}); render(); return; }
+  if (t.dataset.clearMaster != null) { S.master = ''; render(); return; }
+  if (t.dataset.clearItem != null) { S.item = ''; render(); return; }
+});
+document.addEventListener('change', (e) => {
+  const id = e.target.id, v = e.target.value;
+  if (id === 'f-period') { S.period = v; if (v === 'custom' && !S.from) { const R = range(); S.from = ds(R.a); S.to = ds(R.b); } }
+  else if (id === 'f-from') S.from = v; else if (id === 'f-to') S.to = v;
+  else if (id === 'f-loc') S.loc = v; else if (id === 'f-master') S.master = v;
+  else if (id === 'pv-src') { S.pv.src = v; S.pv.meas = Object.keys(MEAS[v])[0]; }
+  else if (id === 'pv-meas') S.pv.meas = v; else if (id === 'pv-rows') S.pv.rows = v;
+  else if (id === 'pv-cols') S.pv.cols = v; else if (id === 'pv-top') S.pv.top = +v;
+  else return;
+  render();
+});
+let qTimer;
+document.addEventListener('input', (e) => {
+  if (e.target.id !== 'client-q') return;
+  S.clientQ = e.target.value; clearTimeout(qTimer);
+  qTimer = setTimeout(() => { const pos = e.target.selectionStart; render(); const el = $('#client-q'); if (el) { el.focus(); el.setSelectionRange(pos, pos); } }, 300);
+});
+$('#refresh').addEventListener('click', () => load());
+$('#forget').addEventListener('click', (e) => { e.preventDefault(); try { localStorage.removeItem(KEY_LS); localStorage.removeItem(STATE_LS); } catch {} location.reload(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && D && Date.now() - lastLoad > 5 * 60e3) { lastLoad = Date.now(); load(); } });
+let lastLoad = Date.now();
+load();
+</script>
+</body>
+</html>
