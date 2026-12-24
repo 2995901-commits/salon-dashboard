@@ -265,6 +265,9 @@ function prepVisits(j) {
   const masters = j.masters.map((m) => D.canonName(m || '—'));
   const services = j.services.map(([n, g]) => ({n: String(n).replace(/\s+/g, ' ').trim(), g: serviceType(n, g)}));
   const visits = j.visits.filter((r) => services[r[3]].g !== null).map((r) => ({d: dn(r[0]), l: li.get(j.locations[r[1]]) ?? -1, c: r[2], s: r[3], m: masters[r[4]], a: r[5] ?? null}));
+  // Одни нули по всему салону — это не бесплатные услуги, а незагруженные суммы.
+  const paid = new Set(visits.filter((r) => r.a).map((r) => r.l));
+  for (const r of visits) if (!paid.has(r.l)) r.a = null;
   const cover = new Map(j.coverage.map((c) => [li.get(c.location) ?? -1, {a: dn(c.from), b: dn(c.to)}]));
   // День первого визита клиента. Точный — по всей базе 1С (j.clients); пока его не
   // прислали, берём первый визит из загруженной истории. hist — с какого дня
