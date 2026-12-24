@@ -107,6 +107,12 @@ td.first{position:sticky;left:0;background:var(--card);max-width:220px}
 .ln .track{grid-column:1/-1;height:6px}
 .ln.no .track i{background:var(--mut)}
 .ln b{font-variant-numeric:tabular-nums}
+.msl{padding:2px 0 10px 14px;border-left:2px solid var(--line);margin:0 0 12px 2px}
+.ms{display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:9px 0;font-size:14.5px}
+.ms.few b{color:var(--mut)}#ret-masters .tools{margin-top:14px}.ms .nm{font-weight:500}.ms b{font-variant-numeric:tabular-nums}
+.ms .track{grid-column:1/-1;height:6px;border-radius:4px;background:var(--line);overflow:hidden}.ms .track i{display:block;height:100%;background:var(--bar)}
+.ms.few .track i{background:var(--bar2)}
+.ms .sub{grid-column:1/-1;font-size:13px;color:var(--mut)}
 .ret details{margin-top:12px}
 .ret summary{cursor:pointer;padding:8px 0;font-weight:600}
 .ret details p{max-width:70ch;margin:6px 0;color:var(--mut);font-size:14px}
@@ -174,7 +180,7 @@ const S = Object.assign({
   gran: 'auto', svcType: 'Услуги', svcVariant: false, clientQ: '',
   pv: {src: 'work', rows: 'master', cols: 'month', meas: 'sum', top: 30},
 }, (() => { try { return JSON.parse(localStorage.getItem(STATE_LS) || '{}'); } catch { return {}; } })());
-const RET_DEF = {days: 90, months: 24, by: 'group', back: 'same', sort: 'high', type: '', q: '', rare: ''};
+const RET_DEF = {days: 90, months: 24, by: 'group', back: 'same', sort: 'high', type: '', q: '', rare: '', mby: 'group'};
 S.ret = {...RET_DEF, ...S.ret, q: ''};
 let retOpen = '';      // раскрытая строка в «Возвращаемости»
 S.item = '';
@@ -256,7 +262,7 @@ function prepVisits(j) {
   const li = new Map(D.locs.map((l, i) => [l.id, i]));
   const masters = j.masters.map((m) => D.canonName(m || '—'));
   const services = j.services.map(([n, g]) => ({n: String(n).replace(/\s+/g, ' ').trim(), g: serviceType(n, g)}));
-  const visits = j.visits.filter((r) => services[r[3]].g !== null).map((r) => ({d: dn(r[0]), l: li.get(j.locations[r[1]]) ?? -1, c: r[2], s: r[3], m: masters[r[4]]}));
+  const visits = j.visits.filter((r) => services[r[3]].g !== null).map((r) => ({d: dn(r[0]), l: li.get(j.locations[r[1]]) ?? -1, c: r[2], s: r[3], m: masters[r[4]], a: r[5] ?? null}));
   const cover = new Map(j.coverage.map((c) => [li.get(c.location) ?? -1, {a: dn(c.from), b: dn(c.to)}]));
   return {state: 'ok', visits, cover, masters: [...new Set(masters)].filter((m) => m !== '—'), services};
 }
@@ -839,6 +845,33 @@ function retention(visits, o) {
   }
   return [...rows.values()];
 }
+// Мастер × услуга. Отсчёт — первый за период визит клиента к мастеру на услугу.
+// back — вернулся к этому же мастеру на то же самое; other — на то же самое, но
+// только к другому. sum — все такие повторные визиты к мастеру за N дней, sum
+// первого визита не входит. noSum — у скольких из них суммы из 1С ещё нет.
+// o.by: 'service' | 'group' | 'all' (любая услуга — итог по мастеру).
+function masterReturns(visits, o) {
+  const first = new Map(), days = new Map();
+  for (const r of visits) {          // отсортированы по дате
+    const svc = o.services[r.s], key = o.by === 'all' ? '' : o.by === 'group' ? svc.g : svc.n, id = o.by === 'service' ? svc.n + '|' + svc.g : key;
+    const c = r.c + '|' + key, k = JSON.stringify([r.m, r.c, id]);
+    const a = days.get(c); if (a) a.push(r); else days.set(c, [r]);
+    if (r.d < o.from || (o.master && r.m !== o.master) || first.has(k)) continue;
+    first.set(k, {id, key, c, m: r.m, d: r.d, l: r.l});
+  }
+  const rows = new Map();
+  for (const f of first.values()) {
+    const k = JSON.stringify([f.m, f.id]);
+    let row = rows.get(k);
+    if (!row) rows.set(k, row = {m: f.m, id: f.id, key: f.key, n: 0, early: 0, back: 0, other: 0, sum: 0, noSum: 0});
+    if (f.d + o.days > (o.cover.get(f.l)?.b ?? -Infinity)) { row.early++; continue; }
+    row.n++;
+    const later = days.get(f.c).filter((x) => x.d > f.d && x.d <= f.d + o.days), mine = later.filter((x) => x.m === f.m);
+    if (mine.length) row.back++; else if (later.length) row.other++;
+    for (const x of mine) if (x.a == null) row.noSum++; else row.sum += x.a;
+  }
+  return [...rows.values()];
+}
 const median = (a) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), i = s.length >> 1; return s.length % 2 ? s[i] : (s[i - 1] + s[i]) / 2; };
 const RET_MIN = 10;    // меньше клиентов — процент случаен
 const RET_FIRM = 30;   // с этого числа клиентов услугу можно ставить в выводы
@@ -941,7 +974,30 @@ function vRetention() {
   const types = [...new Set(rows.map((r) => r.g))].sort((a, b) => (a === NO_GROUP) - (b === NO_GROUP) || a.localeCompare(b, 'ru'));
 
   // ── мастера ──
-  const mast = S.master ? [] : retention(visits, {...opts, by: 'master'}).filter((r) => r.n >= RET_MIN && r.key !== '—').sort((a, b) => b.same / b.n - a.same / a.n);
+  const mAll = masterReturns(visits, {...opts, by: 'all'}).filter((r) => r.m !== '—' && (S.master || r.n >= RET_MIN)).sort((a, b) => b.n - a.n || b.early - a.early);
+  const mRows = masterReturns(visits, {...opts, by: o.mby}).filter((r) => r.m !== '—').sort((a, b) => b.n - a.n || b.early - a.early);
+  const mName = (r) => r.id === NO_GROUP ? 'Прочие услуги' : r.key;
+  const inPeriod = visits.filter((r) => r.d >= from), noMoney = locs.filter((l) => inPeriod.every((r) => r.l !== l || r.a == null));
+  const partMoney = locs.filter((l) => !noMoney.includes(l) && inPeriod.some((r) => r.l === l && r.a == null));
+  const money = (r) => !r.n || r.noSum ? null : r.sum;
+  const brought = (r) => !r.back ? '' : money(r) != null ? `, принесли ${F.money(r.sum).replace(' ₸', '\u00a0₸')}` : noMoney.length === locs.length ? '' : ', сумма ещё не загружена';
+  const mLine = (r) => `<div class="ms${r.n < RET_MIN ? ' few' : ''}"><span class="nm">${esc(mName(r))}</span><b>${r.n ? F.pct(pc(r.back, r.n)) : '—'}</b>
+    <span class="track"><i style="width:${pc(r.back, r.n) || 0}%"></i></span>
+    <span class="sub">${r.n ? `${people(r.n)}, вернулись ${nf0.format(r.back)}${brought(r)}` : `рано судить: ${people(r.early)}`}${r.other ? `. К другому мастеру: ${nf0.format(r.other)}` : ''}</span></div>`;
+  const mList = mAll.map((r) => {
+    const id = 'm|' + r.m, open = !!S.master || retOpen === id, mine = open ? mRows.filter((x) => x.m === r.m) : [];
+    return `<div class="rr"><button data-retrow="${esc(id)}" aria-expanded="${open}"><span class="nm">${esc(r.m)}</span><span class="pc">${r.n ? F.pct(pc(r.back, r.n)) : '—'}</span><span class="ar" aria-hidden="true"></span><span class="track"><i style="width:${pc(r.back, r.n) || 0}%"></i></span><span class="sub">${r.n ? `${people(r.n)}, вернулись к мастеру ${nf0.format(r.back)}${brought(r)}` : `рано судить: ${people(r.early)}`}</span></button>
+      ${open ? `<div class="msl">${mine.slice(0, 10).map(mLine).join('')}${mine.length > 10 ? `<p class="hint">Ещё ${nf0.format(mine.length - 10)} ${plural(mine.length - 10, 'услуга', 'услуги', 'услуг')} — в таблице ниже.</p>` : ''}</div>` : ''}</div>`;
+  }).join('');
+  const mTbl = table([
+    {h: 'Мастер', v: (r) => r.m}, {h: o.mby === 'group' ? 'Тип услуги' : 'Услуга', v: mName},
+    {h: 'Клиентов', v: (r) => r.n, f: 'num', num: true},
+    {h: 'Вернулись к мастеру', v: (r) => r.back, f: 'num', num: true},
+    {h: '% возврата', v: (r) => pc(r.back, r.n), f: (v, r) => r.n < RET_MIN ? `<span class="mut">${F.pct(v)}</span>` : F.pct(v), num: true},
+    {h: 'Сумма повторных визитов', v: money, f: 'money', num: true},
+    {h: 'Ушли к другому мастеру', v: (r) => r.other, f: 'num', num: true},
+    {h: 'Ещё рано судить', v: (r) => r.early, f: 'num', num: true},
+  ], mRows, {sort: 2, csv: true, limit: 50});
 
   const cell = (v, r) => r.n < RET_MIN ? `<span class="mut">${F.pct(v)}</span>` : F.pct(v);
   const tbl = table([
@@ -982,10 +1038,19 @@ function vRetention() {
     ${rare.length && !q ? `<button class="btn more" data-ret="rare|${o.rare ? '' : '1'}">${o.rare ? 'Скрыть' : 'Показать'} те, где меньше ${RET_MIN} клиентов (${rare.length})</button>` : ''}
     <details><summary>Таблица со всеми цифрами</summary>${tbl}</details>
   </section>
-  ${mast.length > 1 ? `<section class="card"><h2>К какому мастеру возвращаются</h2><div class="det" style="padding:0">${mast.map((r) => line(esc(r.key), pc(r.same, r.n), `${people(r.n)} · в салон к любому мастеру: ${F.pct(pc(r.salon, r.n))}`)).join('')}</div></section>` : ''}
+${mRows.length ? `<section class="card" id="ret-masters"><h2>Мастера и услуги</h2>
+    <p class="hint">Сколько клиентов вернулись к тому же мастеру на то же самое за ${o.days} дней и на какую сумму им оказали услуги в эти визиты. Сумма со скидкой, без материалов и товаров.${S.master ? '' : ' Нажмите на мастера, чтобы увидеть услуги.'}</p>
+    ${noMoney.length ? `<p class="hint"><b>Суммы ещё не загружены из 1С: ${noMoney.map((l) => esc(D.locs[l]?.name || '—')).join(', ')}.</b></p>` : ''}
+    ${partMoney.length ? `<p class="hint"><b>Суммы загружены не полностью: ${partMoney.map((l) => esc(D.locs[l]?.name || '—')).join(', ')}.</b></p>` : ''}
+    <div class="tools">${seg('mby', 'Внутри мастера', [['group', 'Типы услуг'], ['service', 'Услуги']])}</div>
+    ${mList}
+    <p class="hint">В строке мастера клиент посчитан один раз, возвратом считается визит на любую услугу. Поэтому она не равна сумме строк внутри.${S.master ? '' : ` Мастера, у которых меньше ${RET_MIN} клиентов, есть только в таблице.`}</p>
+    <details><summary>Таблица по всем мастерам</summary>${mTbl}</details></section>` : ''}
   <section class="card"><details style="margin:0"><summary>Как мы считаем</summary>
     <p>Берём первый визит клиента на услугу за выбранное время и смотрим, пришёл ли он снова в другой день в течение ${o.days} дней.</p>
-    <p>Если выбран мастер, считаем от визита к нему, а вернуться клиент мог к любому.</p>
+    <p>В разделе «Мастера и услуги» возврат — это визит к тому же мастеру. Сумма — все такие повторные визиты за ${o.days} дней по цене услуг со скидкой. Первый визит, материалы и товары в неё не входят.</p>
+    <p>Если мастер работает в двух салонах, клиентов складываем: человек, который был у него в обоих, посчитан дважды.</p>
+    <p>Если выбран мастер, в остальных разделах считаем от визита к нему, а вернуться клиент мог к любому.</p>
     <p>«Обычно через» считаем по тем, кто вернулся за полгода: половина из них пришла раньше этого срока. Берём визиты минимум за год.</p>
     <p>Каждый салон считаем отдельно: визит в другой салон возвратом не считается.</p>
     <p>Типы услуг собраны по названиям, потому что группы в 1С у салонов разные. В «Прочее» попало то, что по названию не понять. Строки «Выходной», «Собеседование» и «Продажа» не считаем.</p>
