@@ -63,6 +63,56 @@ td.first{position:sticky;left:0;background:var(--card);max-width:220px}
 .pill{display:inline-block;background:var(--accbg);color:var(--acc);border-radius:999px;padding:2px 9px;font-size:13px;margin:0 4px 4px 0}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 10px;cursor:pointer;font-size:13px}
 .chip.on{background:var(--accbg);color:var(--acc);border-color:transparent;font-weight:600}
+.ret{--gap:14px}
+.ret .card{padding:16px}
+.ret .ctl{display:grid;gap:12px 20px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.ret .lbl{font-size:13px;color:var(--mut);margin-bottom:6px}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:3px;gap:2px}
+.seg button{flex:1;min-height:38px;border:0;background:transparent;border-radius:8px;padding:4px 8px;font-size:14px;color:var(--mut);cursor:pointer;transition:background-color .15s ease-out,color .15s ease-out}
+.seg button:hover{color:var(--fg)}
+.seg button.on{background:var(--card);color:var(--acc);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.ret button:focus-visible,.ret select:focus-visible,.ret input:focus-visible,.ret summary:focus-visible,nav button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hero{display:grid;gap:20px}
+.hero .big{font-size:52px;line-height:1;font-weight:750;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.hero .say{font-size:16px;margin:10px 0 0;max-width:36ch}
+.qs{display:flex;gap:6px;align-items:flex-end}
+.qs .q{flex:1;min-width:0;max-width:72px;text-align:center;font-size:12px;color:var(--mut)}
+.qs .q b{display:block;color:var(--fg);font-size:13px;font-variant-numeric:tabular-nums}
+.qs .col{height:84px;display:flex;align-items:flex-end;margin:4px 0}
+.qs .col i{display:block;width:100%;background:var(--bar);border-radius:5px 5px 0 0;min-height:2px}
+.qs .part .col i{background:var(--bar2)}
+.facts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:8px 6px 12px}
+.facts .kpi .v{font-size:18px;line-height:1.25}
+.tools{display:grid;gap:10px;margin-bottom:6px}
+.tools .two{display:grid;gap:8px;grid-template-columns:1fr 1fr}
+.tools select,.tools input[type=search]{width:100%;max-width:none;min-height:40px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px}
+.types{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.types .chip{min-height:36px;padding:6px 13px;white-space:nowrap;flex:none}
+.rr{border-bottom:1px solid var(--line)}
+.rr>button{display:grid;grid-template-columns:1fr auto 14px;gap:2px 10px;width:100%;border:0;background:transparent;padding:12px 0;text-align:left;cursor:pointer;align-items:center}
+.rr .nm{font-weight:600;overflow-wrap:anywhere}
+.rr .pc{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.rr .ar{color:var(--mut);transition:transform .15s ease-out}
+.rr .ar::before{content:"›"}
+.rr [aria-expanded=true] .ar{transform:rotate(90deg)}
+.rr .track,.det .track{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.rr .track{grid-column:1/-1;margin:5px 0 3px}
+.track i{display:block;height:100%;border-radius:4px;background:var(--bar)}
+.rr .sub{grid-column:1/-1;font-size:13px;color:var(--mut)}
+.rr .idle{display:grid;gap:2px;padding:12px 0}
+.rr.few .pc{color:var(--mut)}.rr.few .track i{background:var(--bar2)}
+.det{display:grid;gap:18px 28px;padding:10px 0 18px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.det h3{margin:0 0 8px;font-size:13px}
+.ln{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:14px;margin-bottom:9px}
+.ln .track{grid-column:1/-1;height:6px}
+.ln.no .track i{background:var(--mut)}
+.ln b{font-variant-numeric:tabular-nums}
+.ret details{margin-top:12px}
+.ret summary{cursor:pointer;padding:8px 0;font-weight:600}
+.ret details p{max-width:70ch;margin:6px 0;color:var(--mut);font-size:14px}
+@media (min-width:800px){.hero{grid-template-columns:minmax(250px,1fr) 1.4fr;align-items:end}.tools{grid-template-columns:minmax(300px,1fr) minmax(300px,1fr);align-items:end}.tools .types{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){.seg button,.rr .ar{transition:none}}
+@media (max-width:600px){.tools .two{grid-template-columns:1fr}.facts{grid-template-columns:1fr 1fr}.facts .kpi:nth-child(3){grid-column:1/-1}.seg button{font-size:13px;padding:4px}.ret td.first{max-width:130px}.ret th{white-space:normal;vertical-align:bottom}}
 input[type=search]{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 8px;width:100%;max-width:320px}
 .msg{padding:40px 20px;text-align:center;color:var(--mut)}
 footer{text-align:center;color:var(--mut);font-size:12px;padding:10px 14px 30px}
@@ -124,6 +174,9 @@ const S = Object.assign({
   gran: 'auto', svcType: 'Услуги', svcVariant: false, clientQ: '',
   pv: {src: 'work', rows: 'master', cols: 'month', meas: 'sum', top: 30},
 }, (() => { try { return JSON.parse(localStorage.getItem(STATE_LS) || '{}'); } catch { return {}; } })());
+const RET_DEF = {days: 90, months: 24, by: 'group', back: 'same', sort: 'high', type: '', q: '', rare: ''};
+S.ret = {...RET_DEF, ...S.ret, q: ''};
+let retOpen = '';      // раскрытая строка в «Возвращаемости»
 S.item = '';
 const save = () => { try { const {item, ...rest} = S; localStorage.setItem(STATE_LS, JSON.stringify(rest)); } catch {} };
 
@@ -148,10 +201,64 @@ async function load() {
     const r = await fetch(API, {method: 'POST', body: k, cache: 'no-store'});
     if (r.status === 401) { try { localStorage.removeItem(KEY_LS); } catch {} return msg('Ссылка недействительна или отключена. Попросите новую ссылку у владельца.'); }
     if (!r.ok) return msg('Сервис временно недоступен. Попробуйте позже.');
-    RAW = await r.json(); D = prep(RAW); render();
+    RAW = await r.json(); D = prep(RAW); V = null; render();
   } catch (e) {
     if (!D) msg('Нет связи с сервером. Проверьте интернет и обновите страницу.');
   } finally { $('#refresh').disabled = false; }
+}
+// Визиты грузим отдельно и только для вкладки «Возвращаемость»: история за два
+// года тяжелее всех остальных данных вместе.
+const NO_GROUP = 'Прочее';
+// Группы в 1С у салонов разные («Маникюр» и «Маникюр педикюр»), а часть из них
+// вообще не тип: «Услуги Адыла», «Акции». Поэтому тип берём сначала из названия
+// услуги, потом из группы. Порядок важен: «Окрашивание бровей» — это брови.
+const TYPE_RULES = [
+  [/депил|эпиляц|шугар/, 'Депиляция'],
+  [/бров|ресниц/, 'Брови и ресницы'],
+  [/^(акция )?уклад/, 'Укладки и причёски'],
+  [/маникюр|педикюр|ногт|ногот|(^|\s)гел[ья]|гелев|пятк|френч|(^|\s)лак(а|ом)?(\s|$)/, 'Маникюр и педикюр'],
+  [/макияж/, 'Макияж'],
+  [/массаж/, 'Массаж'],
+  [/космет|пилинг|чистка лица|папил+ом|прокол/, 'Косметология'],
+  [/хим\.?\s*завив|химия|химическ/, 'Химическая завивка'],
+  [/окраш|осветл|мел+ир|мел-ие|тонир|камуфл|амбре|балаяж|шатуш|air\s*touch/, 'Окрашивание'],
+  [/бот[ое]кс.*волос|кератин|ламинир.*волос|сулу шаш/, 'Уход за волосами'],
+  [/стриж|стрич|окантов|брить/, 'Стрижки'],
+  [/уклад|прич[её]ск|мытье|плетени/, 'Укладки и причёски'],
+];
+const NOT_VISIT = /^(выходной|собеседование|продажа)(\s|$)/;   // служебные строки 1С
+function serviceType(name, group) {
+  const norm = (x) => String(x || '').toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
+  const n = norm(name), g = norm(group);
+  if (NOT_VISIT.test(n)) return null;
+  for (const t of [n, g]) for (const [re, type] of TYPE_RULES) if (re.test(t)) return type;
+  return !g || /^(услуг|акци)/.test(g) ? NO_GROUP : String(group).trim();
+}
+let V = null;          // null — не загружали; {state: 'loading' | 'error' | 'old' | 'empty' | 'ok', …}
+async function loadVisits() {
+  V = {state: 'loading'};
+  const mine = V;
+  let next;
+  try {
+    let j = await window.__VISITS__;
+    if (!j) {
+      const r = await fetch(API + '?view=visits', {method: 'POST', body: takeKey() || '', cache: 'no-store'});
+      j = r.ok ? await r.json() : null;
+    }
+    // Старая версия функции параметр view не знает и отвечает обычным отчётом.
+    next = !j ? {state: 'error'} : !j.visits ? {state: 'old'} : !j.visits.length ? {state: 'empty'} : prepVisits(j);
+  } catch { next = {state: 'error'}; }
+  if (V !== mine) return;      // пока грузили, данные обновили заново
+  V = next;
+  if (S.tab === 'retention') render();
+}
+function prepVisits(j) {
+  const li = new Map(D.locs.map((l, i) => [l.id, i]));
+  const masters = j.masters.map((m) => D.canonName(m || '—'));
+  const services = j.services.map(([n, g]) => ({n: String(n).replace(/\s+/g, ' ').trim(), g: serviceType(n, g)}));
+  const visits = j.visits.filter((r) => services[r[3]].g !== null).map((r) => ({d: dn(r[0]), l: li.get(j.locations[r[1]]) ?? -1, c: r[2], s: r[3], m: masters[r[4]]}));
+  const cover = new Map(j.coverage.map((c) => [li.get(c.location) ?? -1, {a: dn(c.from), b: dn(c.to)}]));
+  return {state: 'ok', visits, cover, masters: [...new Set(masters)].filter((m) => m !== '—'), services};
 }
 function msg(t) { $('#view').innerHTML = `<div class="msg">${esc(t)}</div>`; }
 
@@ -179,8 +286,10 @@ function prep(j) {
   const canon = new Map();
   for (const v of cnt.values()) { const best = [...v].sort((a, b) => b[1] - a[1])[0][0]; for (const n of v.keys()) canon.set(n, best); }
   for (const r of [...work, ...pays, ...appts]) r.m = canon.get(r.m) || r.m;
+  const byKey = new Map([...cnt].map(([k, v]) => [k, canon.get([...v.keys()][0])]));
+  const canonName = (m) => byKey.get(nameKey(m)) || m;
   const masters = [...new Set([...work.map((r) => r.m), ...pays.map((r) => r.m), ...appts.map((r) => r.m)])].filter((m) => m && m !== '—').sort((a, b) => a.localeCompare(b, 'ru'));
-  return {locs, work, pays, appts, cash, days, payTot, today, minD, masters, owner: j.owner, sleeping: j.sleeping || {}, gen: j.generated_at};
+  return {locs, work, pays, appts, cash, days, payTot, today, minD, masters, canonName, owner: j.owner, sleeping: j.sleeping || {}, gen: j.generated_at};
 }
 
 // ── период ─────────────────────────────────────────────────────────────
@@ -355,7 +464,7 @@ function series(rows, src, meas, a, b, gran) {
 }
 
 // ── отрисовка ──────────────────────────────────────────────────────────
-const TABS = [['overview', 'Обзор'], ['money', 'Деньги'], ['masters', 'Мастера'], ['services', 'Услуги и товары'], ['clients', 'Клиенты'], ['appts', 'Запись'], ['pivot', 'Конструктор']];
+const TABS = [['overview', 'Обзор'], ['money', 'Деньги'], ['masters', 'Мастера'], ['services', 'Услуги и товары'], ['clients', 'Клиенты'], ['retention', 'Возвращаемость'], ['appts', 'Запись'], ['pivot', 'Конструктор']];
 function render() {
   for (const k in TBL) delete TBL[k];
   $('#title').textContent = `Отчёты салонов — ${D.owner}`;
@@ -363,8 +472,13 @@ function render() {
   $('#tabs').hidden = false;
   $('#tabs').innerHTML = TABS.map(([k, n]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}">${n}</button>`).join('');
   const R = range();
-  const fn = {overview: vOverview, money: vMoney, masters: vMasters, services: vServices, clients: vClients, appts: vAppts, pivot: vPivot}[S.tab] || vOverview;
+  const fn = {overview: vOverview, money: vMoney, masters: vMasters, services: vServices, clients: vClients, retention: vRetention, appts: vAppts, pivot: vPivot}[S.tab] || vOverview;
   $('#view').innerHTML = fn(R);
+  // На телефоне вкладки не помещаются: выбранная не должна оставаться за краем.
+  const nav = $('#tabs'), on = nav.querySelector('.on');
+  if (on) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
+  const strip = $('.types'), chip = strip?.querySelector('.on');
+  if (chip) strip.scrollLeft = chip.offsetLeft - strip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2;
   save();
 }
 function renderStatus() {
@@ -385,12 +499,18 @@ function renderFilters() {
   const f = $('#filters'); f.hidden = false;
   const R = range();
   const opt = (v, n, cur) => `<option value="${esc(v)}"${String(cur) === String(v) ? ' selected' : ''}>${esc(n)}</option>`;
+  // У «Возвращаемости» свой период: за месяц судить о возврате рано.
+  const own = S.tab === 'retention';
+  // Мастера, ушедшие до начала дневных снимков, есть только в истории визитов.
+  const masters = own && V?.masters ? [...new Set([...D.masters, ...V.masters])].sort((a, b) => a.localeCompare(b, 'ru')) : [...D.masters];
+  // Выбранный мастер остаётся в списке всегда, иначе фильтр действует незаметно.
+  if (S.master && !masters.includes(S.master)) masters.unshift(S.master);
   f.innerHTML =
-    `<select id="f-period">${PERIODS.map(([k, n]) => opt(k, n, S.period)).join('')}</select>` +
-    (S.period === 'custom' ? `<input type="date" id="f-from" value="${S.from || ds(R.a)}"><input type="date" id="f-to" value="${S.to || ds(R.b)}">` : '') +
+    (own ? '' : `<select id="f-period">${PERIODS.map(([k, n]) => opt(k, n, S.period)).join('')}</select>`) +
+    (!own && S.period === 'custom' ? `<input type="date" id="f-from" value="${S.from || ds(R.a)}"><input type="date" id="f-to" value="${S.to || ds(R.b)}">` : '') +
     `<select id="f-loc">${opt('', 'Все салоны', S.loc)}${D.locs.map((l, i) => opt(i, l.name, S.loc)).join('')}</select>` +
-    `<select id="f-master">${opt('', 'Все мастера', S.master)}${D.masters.map((m) => opt(m, m, S.master)).join('')}</select>` +
-    `<div class="period-note">${fmtDY(R.a)} — ${fmtDY(R.b)} (${R.len} дн.) · сравнение с ${fmtDY(R.pa)} — ${fmtDY(R.pb)}${S.master ? ` · мастер: <b>${esc(S.master)}</b>` : ''}</div>`;
+    `<select id="f-master">${opt('', 'Все мастера', S.master)}${masters.map((m) => opt(m, m, S.master)).join('')}</select>` +
+    (own ? '' : `<div class="period-note">${fmtDY(R.a)} — ${fmtDY(R.b)} (${R.len} дн.) · сравнение с ${fmtDY(R.pa)} — ${fmtDY(R.pb)}${S.master ? ` · мастер: <b>${esc(S.master)}</b>` : ''}</div>`);
 }
 
 function kpi(label, cur, prev, fmt, invert, sub) {
@@ -689,6 +809,189 @@ function vClients(R) {
   </div>`;
 }
 
+// Возвращаемость
+// Точка отсчёта — первый за период визит клиента на услугу. Вернулся — пришёл
+// снова в другой день не позже чем через N дней. Клиенты, у которых N дней ещё
+// не прошло, в расчёт не идут: иначе свежие визиты занижали бы результат.
+// o.by: 'service' | 'group' | 'master'; same — вернулся на то же самое.
+function retention(visits, o) {
+  const first = new Map(), service = new Map(), group = new Map(), salon = new Map(), master = new Map();
+  const push = (map, k, d) => { const a = map.get(k); if (!a) map.set(k, [d]); else if (a[a.length - 1] !== d) a.push(d); };
+  for (const r of visits) {          // отсортированы по дате
+    const svc = o.services[r.s];
+    push(service, r.c + '|' + svc.n, r.d); push(group, r.c + '|' + svc.g, r.d); push(salon, r.c, r.d); push(master, r.c + '|' + r.m, r.d);
+    if (r.d < o.from || r.d > (o.to ?? Infinity) || (o.master && r.m !== o.master) || (o.only && !o.only(svc))) continue;
+    const key = o.by === 'group' ? svc.g : o.by === 'master' ? r.m : svc.n, id = o.by === 'service' ? svc.n + '|' + svc.g : key, k = r.c + '|' + id;
+    if (!first.has(k)) first.set(k, {id, key, c: r.c, d: r.d, l: r.l, n: svc.n, g: svc.g});
+  }
+  const back = (days, d) => { const next = days.find((x) => x > d); return next != null && next - d <= o.days ? next - d : null; };
+  const rows = new Map();
+  for (const f of first.values()) {
+    let row = rows.get(f.id);
+    if (!row) rows.set(f.id, row = {id: f.id, key: f.key, g: f.g, n: 0, early: 0, same: 0, group: 0, salon: 0, gaps: [], gapsBy: {group: [], salon: []}});
+    if (f.d + o.days > (o.cover.get(f.l)?.b ?? -Infinity)) { row.early++; continue; }
+    row.n++;
+    const byGroup = back(group.get(f.c + '|' + f.g), f.d), bySalon = back(salon.get(f.c), f.d);
+    const same = o.by === 'group' ? byGroup : o.by === 'master' ? back(master.get(f.c + '|' + f.key), f.d) : back(service.get(f.c + '|' + f.n), f.d);
+    if (same != null) { row.same++; row.gaps.push(same); }
+    if (byGroup != null) { row.group++; row.gapsBy.group.push(byGroup); }
+    if (bySalon != null) { row.salon++; row.gapsBy.salon.push(bySalon); }
+  }
+  return [...rows.values()];
+}
+const median = (a) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), i = s.length >> 1; return s.length % 2 ? s[i] : (s[i - 1] + s[i]) / 2; };
+const RET_MIN = 10;    // меньше клиентов — процент случаен
+const RET_FIRM = 30;   // с этого числа клиентов услугу можно ставить в выводы
+const plural = (n, one, few, many) => { const a = Math.abs(n) % 100, b = a % 10; return a > 10 && a < 20 ? many : b === 1 ? one : b > 1 && b < 5 ? few : many; };
+const people = (n) => `${nf0.format(n)} ${plural(n, 'клиент', 'клиента', 'клиентов')}`;
+const ofPeople = (n) => `${nf0.format(n)} ${plural(n, 'клиента', 'клиентов', 'клиентов')}`;
+const daysW = (n) => `${nf0.format(n)} ${plural(Math.round(n), 'день', 'дня', 'дней')}`;
+// Перерисовка сбрасывает фокус — возвращаем его на нажатую кнопку.
+function retRender(ret, row) {
+  render();
+  const all = [...document.querySelectorAll('.ret button')], key = ret?.startsWith('rare|') ? (b) => b.dataset.ret?.startsWith('rare|') : (b) => b.dataset.ret === ret;
+  all.find((b) => row != null ? b.dataset.retrow === row : key(b))?.focus({preventScroll: true});
+}
+function vRetention() {
+  if (!V) loadVisits();
+  if (V.state === 'loading') return '<div class="msg">Загружаем историю визитов…</div>';
+  if (V.state === 'error') return '<div class="msg">Не удалось загрузить историю визитов. Нажмите «Обновить» вверху справа.</div>';
+  if (V.state !== 'ok') return '<div class="msg">История визитов ещё не загружена из 1С.</div>';
+  const visits = V.visits.filter(inLoc);
+  let o = S.ret; const isGroup = o.by === 'group';
+  if (!visits.length) return '<div class="msg">По этому салону история визитов ещё не загружена из 1С.</div>';
+  const from = Math.max(visits[0].d, D.today - Math.round(o.months * 30.44));
+  const opts = {services: V.services, cover: V.cover, master: S.master, from, days: o.days};
+  const pc = (a, n) => n ? a / n * 100 : null;
+  const one = {...opts, services: V.services.map(() => ({n: '', g: ''})), by: 'service'};
+  const NONE = {n: 0, salon: 0, early: 0, gapsBy: {salon: []}};
+  const all = retention(visits, one)[0] || NONE;
+  const rows = retention(visits, {...opts, by: o.by});
+  // Сохранённого типа может не быть у этого салона или мастера — тогда показываем все.
+  if (o.type && !rows.some((r) => r.g === o.type)) o = S.ret = {...o, type: ''};
+  // «Обычно через N дней» считаем всегда на 180 днях: иначе ответ зависел бы от выбранного срока.
+  // Отсчёт — минимум за год: за полгода почти никто не успел бы вернуться.
+  const yearFrom = Math.max(visits[0].d, Math.min(from, D.today - 365));
+  const long = new Map(retention(visits, {...opts, from: yearFrom, by: o.by, days: 180}).map((r) => [r.id, r]));
+  const allLong = retention(visits, {...one, from: yearFrom, days: 180})[0] || NONE;
+
+  const seg = (k, label, list) => `<div><div class="lbl">${label}</div><div class="seg" role="group" aria-label="${label}">${list.map(([v, n]) => `<button class="${o[k] === v ? 'on' : ''}" aria-pressed="${o[k] === v}" data-ret="${k}|${v}">${n}</button>`).join('')}</div></div>`;
+  const changed = S.loc !== '' || S.master || Object.keys(RET_DEF).some((k) => o[k] !== RET_DEF[k]);
+
+  // ── по кварталам ──
+  const locs = [...new Set(visits.map((r) => r.l))];
+  const missing = S.loc === '' ? D.locs.filter((_, i) => !V.visits.some((r) => r.l === i)) : [];
+  const judged = Math.min(...locs.map((l) => V.cover.get(l)?.b ?? -Infinity)) - o.days;   // позже судить рано
+  const quarters = [];
+  for (let q = Math.floor(ym(from) / 3); q <= Math.floor(ym(D.today) / 3); q++) {
+    const a = ymStart(q * 3), b = ymStart(q * 3 + 3) - 1;
+    if (Math.min(b, judged) - Math.max(a, from) < 30) continue;      // от квартала остался огрызок
+    const r = retention(visits, {...one, from: Math.max(a, from), to: b})[0];
+    if (r && r.n >= RET_MIN) quarters.push({q, v: pc(r.salon, r.n), n: r.n, part: judged < b || from > a});
+  }
+  const qMax = Math.max(1, ...quarters.map((x) => x.v));
+  const qName = (q) => `${q % 4 + 1} кв.`, qYear = (q) => Math.floor(q / 4);
+  const lastQ = quarters.filter((x) => !x.part).pop(), yearAgo = lastQ && quarters.find((x) => x.q === lastQ.q - 4 && !x.part);
+  const qHtml = quarters.length < 2 ? '' : `<div>
+    <div class="lbl">Сколько возвращалось по кварталам</div>
+    <div class="qs">${quarters.map((x) => `<div class="q${x.part ? ' part' : ''}" title="${people(x.n)}"><b>${nf0.format(x.v)}%</b><div class="col"><i style="height:${x.v / qMax * 100}%"></i></div>${qName(x.q)}<br>${qYear(x.q)}</div>`).join('')}</div>
+    <p class="hint">Здесь каждый квартал считаем заново. Постоянные клиенты попадают в каждый, поэтому проценты обычно выше общего.</p>
+    ${yearAgo ? `<p class="hint">${qName(lastQ.q)} ${qYear(lastQ.q)}: ${F.pct(lastQ.v)}, годом раньше ${F.pct(yearAgo.v)}.</p>` : ''}
+    ${quarters.some((x) => x.part) ? '<p class="hint">Серый столбик — квартал посчитан не целиком.</p>' : ''}</div>`;
+
+  // ── выводы ──
+  // «Прочее» — смесь разных услуг: процент возврата «на тот же тип» по ней ничего не значит.
+  const typed = (r) => r.g !== NO_GROUP;
+  const metric = isGroup && o.back === 'group' ? 'same' : o.back;
+  const val = (r, k = metric) => (k === 'group' || (isGroup && k === 'same')) && !typed(r) ? null : pc(r[k], r.n);
+  const gaps = (r, k = metric) => k === 'same' ? r.gaps : r.gapsBy[k];
+  const firm = rows.filter((r) => r.n >= RET_FIRM && typed(r) && val(r) != null).sort((a, b) => val(b) - val(a));
+  const back = {same: isGroup ? 'на тот же тип услуг' : 'на ту же услугу', group: 'на тот же тип услуг', salon: 'в салон на любую услугу'}[metric];
+  const fact = (l, v, d) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="d mut">${d}</div></div>`;
+  const usual = allLong.gapsBy.salon, usualDays = (r) => { const l = long.get(r.id), g = l && val(r) != null ? gaps(l) : []; return g.length < 5 ? null : median(g); };
+  const facts = [
+    firm.length > 1 ? fact('Возвращаются чаще всего', esc(firm[0].key), `${F.pct(val(firm[0]))} из ${ofPeople(firm[0].n)}`) : '',
+    firm.length > 1 ? fact('Возвращаются реже всего', esc(firm[firm.length - 1].key), `${F.pct(val(firm[firm.length - 1]))} из ${ofPeople(firm[firm.length - 1].n)}`) : '',
+    usual.length >= RET_FIRM ? fact('Обычно приходят снова', `через ${daysW(median(usual))}`, 'половина вернувшихся за полгода пришла раньше') : '',
+  ].join('');
+
+  // ── список ──
+  const q = o.q.trim().toLowerCase().replace(/ё/g, 'е');
+  const inList = rows.filter((r) => (!o.type || isGroup || r.g === o.type) && (!q || r.key.toLowerCase().replace(/ё/g, 'е').includes(q)));
+  const rare = inList.filter((r) => r.n < RET_MIN);
+  const order = {high: (a, b) => (val(b) ?? -1) - (val(a) ?? -1), low: (a, b) => (val(a) ?? 101) - (val(b) ?? 101), many: (a, b) => b.n - a.n}[o.sort];
+  const shown = [...inList.filter((r) => r.n >= RET_MIN)].sort(order).concat(o.rare || q ? [...rare].sort((a, b) => b.n - a.n) : []);
+  const line = (n, v, note = '', cls = '') => `<div class="ln ${cls}"><span>${n}</span><b>${F.pct(v)}</b><div class="track"><i style="width:${v || 0}%"></i></div>${note ? `<span class="hint" style="margin:0">${note}</span>` : ''}</div>`;
+  const detail = (r) => {
+    const edges = [0, 14, 30, 60, 90, 180].filter((x) => x <= o.days), g = gaps(r);
+    const when = val(r) == null ? '' : edges.slice(1).map((b, i) => line(i ? `через ${edges[i] + 1}–${b} дней` : `за ${b} дней`, pc(g.filter((x) => x > edges[i] && x <= b).length, r.n))).join('') + line('не вернулись', pc(r.n - r[metric], r.n), '', 'no');
+    const byM = S.master ? [] : retention(visits, {...opts, by: 'master', only: (s) => isGroup ? s.g === r.g : s.n + '|' + s.g === r.id}).filter((m) => m.n >= RET_MIN && m.key !== '—').sort((a, b) => b.salon / b.n - a.salon / a.n);
+    return `<div class="det">
+      <div><h3>Куда вернулись за ${o.days} дней</h3>${isGroup ? '' : line('на ту же услугу', val(r, 'same'))}${typed(r) ? line(isGroup ? 'на тот же тип услуг' : `на тот же тип: ${esc(r.g)}`, val(r, isGroup ? 'same' : 'group')) : ''}${line('в салон на любую услугу', val(r, 'salon'))}</div>
+      ${when ? `<div><h3>Когда вернулись ${back}</h3>${when}</div>` : ''}
+      ${byM.length > 1 ? `<div><h3>Вернулись в салон после визита к мастеру</h3>${byM.slice(0, 6).map((m) => line(esc(m.key), pc(m.salon, m.n), people(m.n))).join('')}</div>` : ''}
+      ${isGroup ? `<div><button class="btn" data-rettype="${esc(r.key)}">Показать услуги этого типа</button></div>` : ''}</div>`;
+  };
+  const list = shown.map((r) => {
+    if (!r.n) return `<div class="rr few"><div class="idle"><span class="nm">${esc(r.key)}</span><span class="sub">рано судить: ${people(r.early)}</span></div></div>`;
+    const v = val(r), few = r.n < RET_MIN, open = retOpen === r.id, md = usualDays(r);
+    const sub = [people(r.n), md != null && !few ? `обычно через ${daysW(md)}` : '', few ? 'мало для вывода' : '', !isGroup && !o.type ? esc(r.g) : ''].filter(Boolean).join(' · ');
+    return `<div class="rr${few ? ' few' : ''}"><button data-retrow="${esc(r.id)}" aria-expanded="${open}"><span class="nm">${esc(r.key)}</span><span class="pc">${F.pct(v)}</span><span class="ar" aria-hidden="true"></span><span class="track"><i style="width:${v || 0}%"></i></span><span class="sub">${sub}</span></button>${open ? detail(r) : ''}</div>`;
+  }).join('');
+  const types = [...new Set(rows.map((r) => r.g))].sort((a, b) => (a === NO_GROUP) - (b === NO_GROUP) || a.localeCompare(b, 'ru'));
+
+  // ── мастера ──
+  const mast = S.master ? [] : retention(visits, {...opts, by: 'master'}).filter((r) => r.n >= RET_MIN && r.key !== '—').sort((a, b) => b.same / b.n - a.same / a.n);
+
+  const cell = (v, r) => r.n < RET_MIN ? `<span class="mut">${F.pct(v)}</span>` : F.pct(v);
+  const tbl = table([
+    {h: isGroup ? 'Тип услуги' : 'Услуга', v: (r) => r.key},
+    ...(isGroup ? [] : [{h: 'Тип', v: (r) => r.g}]),
+    {h: 'Клиентов', v: (r) => r.n, f: 'num', num: true},
+    {h: isGroup ? 'Вернулись на тот же тип' : 'Вернулись на неё же', v: (r) => val(r, 'same'), f: cell, num: true},
+    ...(isGroup ? [] : [{h: 'На тот же тип', v: (r) => val(r, 'group'), f: cell, num: true}]),
+    {h: 'В салон вообще', v: (r) => val(r, 'salon'), f: cell, num: true},
+    {h: 'Обычно через, дн.', v: (r) => { const l = long.get(r.id); return val(r, 'same') == null || !l || l.gaps.length < 5 ? null : median(l.gaps); }, f: 'num', num: true},
+    {h: 'Ещё рано судить', v: (r) => r.early, f: 'num', num: true},
+  ], inList, {sort: isGroup ? 1 : 2, csv: true, limit: 50});
+  const covers = locs.map((l) => `${esc(D.locs[l]?.name || '—')}: ${fmtDY(visits.find((r) => r.l === l).d)} — ${fmtDY(V.cover.get(l)?.b ?? visits[visits.length - 1].d)}`).join(', ');
+
+  return `<div class="ret">
+  <section class="card"><div class="ctl">
+    ${seg('days', 'Вернулись в течение', [[30, '30 дн.'], [60, '60 дн.'], [90, '90 дн.'], [180, '180 дн.']])}
+    ${seg('months', 'Смотрим визиты', [[24, 'за 2 года'], [12, 'за год'], ...(o.days < 180 ? [[6, 'за полгода']] : [])])}
+  </div>${changed ? '<button class="btn" style="margin-top:12px" data-retreset>Сбросить фильтры</button>' : ''}</section>
+  <section class="card hero">
+    <div><div class="lbl">Вернулись в салон${S.master ? ` после визита к мастеру ${esc(S.master)}` : ''}</div>
+    <div class="big">${all.n >= RET_MIN ? F.pct(pc(all.salon, all.n)) : '—'}</div>
+    <p class="say">${all.n >= RET_MIN ? `${nf0.format(all.salon)} из ${ofPeople(all.n)} пришли снова в течение ${o.days} дней.` : 'Слишком мало клиентов для вывода.'}</p>
+    ${missing.length && locs.length ? `<p class="hint"><b>Здесь только ${locs.map((l) => esc(D.locs[l]?.name || '—')).join(', ')}.</b> История ещё не загружена: ${missing.map((l) => esc(l.name)).join(', ')}.</p>` : ''}
+    ${all.early ? `<p class="hint">Ещё ${people(all.early)} не считаем: ${o.days} дней с их визита не прошло.</p>` : ''}</div>
+    ${qHtml}
+  </section>
+  ${facts ? `<div class="facts">${facts}</div>${o.days < 180 ? '<p class="hint" style="margin:-4px 14px 14px">Редкий возврат не всегда плох: химическую завивку повторяют раз в несколько месяцев. Для таких услуг смотрите 180 дней.</p>' : ''}` : ''}
+  <section class="card" id="ret-list"><h2>На что возвращаются</h2>
+    <div class="tools">
+      ${seg('by', 'Показать', [['group', 'Типы услуг'], ['service', 'Услуги']])}
+      ${seg('back', 'Считать возвратом визит', [['same', isGroup ? 'на тот же тип' : 'на ту же услугу'], ...(isGroup ? [] : [['group', 'на тот же тип']]), ['salon', 'в салон']])}
+      ${isGroup ? '' : `<div class="types" role="group" aria-label="Тип услуги">${[['', 'Все типы'], ...types.map((t) => [t, t])].map(([v, n]) => `<button class="chip ${o.type === v ? 'on' : ''}" aria-pressed="${o.type === v}" data-ret="type|${esc(v)}">${esc(n)}</button>`).join('')}</div>`}
+      <div class="${isGroup ? '' : 'two'}">${isGroup ? '' : `<input type="search" id="ret-q" placeholder="Найти услугу" aria-label="Найти услугу" value="${esc(o.q)}">`}
+      <select id="ret-sort" aria-label="Порядок">${[['high', 'Сначала частые возвраты'], ['low', 'Сначала редкие возвраты'], ['many', 'Сначала где больше клиентов']].map(([v, n]) => `<option value="${v}"${o.sort === v ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
+    </div>
+    ${list || '<p class="hint">Ничего не нашлось. Измените поиск или выберите другой тип.</p>'}
+    ${rare.length && !q ? `<button class="btn more" data-ret="rare|${o.rare ? '' : '1'}">${o.rare ? 'Скрыть' : 'Показать'} те, где меньше ${RET_MIN} клиентов (${rare.length})</button>` : ''}
+    <details><summary>Таблица со всеми цифрами</summary>${tbl}</details>
+  </section>
+  ${mast.length > 1 ? `<section class="card"><h2>К какому мастеру возвращаются</h2><div class="det" style="padding:0">${mast.map((r) => line(esc(r.key), pc(r.same, r.n), `${people(r.n)} · в салон к любому мастеру: ${F.pct(pc(r.salon, r.n))}`)).join('')}</div></section>` : ''}
+  <section class="card"><details style="margin:0"><summary>Как мы считаем</summary>
+    <p>Берём первый визит клиента на услугу за выбранное время и смотрим, пришёл ли он снова в другой день в течение ${o.days} дней.</p>
+    <p>Если выбран мастер, считаем от визита к нему, а вернуться клиент мог к любому.</p>
+    <p>«Обычно через» считаем по тем, кто вернулся за полгода: половина из них пришла раньше этого срока. Берём визиты минимум за год.</p>
+    <p>Каждый салон считаем отдельно: визит в другой салон возвратом не считается.</p>
+    <p>Типы услуг собраны по названиям, потому что группы в 1С у салонов разные. В «Прочее» попало то, что по названию не понять. Строки «Выходной», «Собеседование» и «Продажа» не считаем.</p>
+    <p>История визитов. ${covers}.</p></details></section></div>`;
+}
+
 // Запись
 function vAppts(R) {
   const all = D.appts.filter((r) => inLoc(r) && inM(r));
@@ -812,7 +1115,7 @@ function vPivot(R) {
 
 // ── события ────────────────────────────────────────────────────────────
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-tab],[data-sort],[data-more],[data-csv],[data-row],[data-cap],[data-gran],[data-svctype],[data-svcvar],[data-preset],[data-clear-master],[data-clear-item]');
+  const t = e.target.closest('[data-tab],[data-sort],[data-more],[data-csv],[data-row],[data-cap],[data-gran],[data-svctype],[data-svcvar],[data-preset],[data-clear-master],[data-clear-item],[data-ret],[data-retrow],[data-rettype],[data-retreset]');
   if (!t) return;
   if (t.dataset.cap != null) { const c = t.closest('.chart')?.querySelector('.cap'); if (c) c.textContent = t.dataset.cap; return; }
   if (t.dataset.tab) { S.tab = t.dataset.tab; S.item = ''; render(); window.scrollTo({top: 0}); return; }
@@ -821,6 +1124,17 @@ document.addEventListener('click', (e) => {
   if (t.dataset.more) { TBL[t.dataset.more].limit = 0; t.closest('[data-tbl]').innerHTML = tableHTML(t.dataset.more); return; }
   if (t.dataset.csv) { tableCSV(t.dataset.csv); return; }
   if (t.dataset.row != null && wrap) { const tb = TBL[wrap.dataset.tbl]; tb.onRow?.(tb.rows[+t.dataset.row]); return; }
+  if (t.dataset.ret) {
+    const [k, v] = t.dataset.ret.split('|');
+    S.ret = {...S.ret, [k]: k === 'days' || k === 'months' ? +v : v};
+    if (S.ret.days >= 180 && S.ret.months < 12) S.ret.months = 12;
+    if (k === 'by') { S.ret.type = ''; S.ret.q = ''; if (v === 'group' && S.ret.back === 'group') S.ret.back = 'same'; }
+    if (k === 'by' || k === 'type') retOpen = '';
+    return retRender(t.dataset.ret);
+  }
+  if (t.dataset.retrow != null) { retOpen = retOpen === t.dataset.retrow ? '' : t.dataset.retrow; return retRender(null, t.dataset.retrow); }
+  if (t.dataset.rettype != null) { S.ret = {...S.ret, by: 'service', type: t.dataset.rettype, q: ''}; retOpen = ''; retRender('by|service'); $('#ret-list')?.scrollIntoView({block: 'start'}); return; }
+  if (t.dataset.retreset != null) { S.ret = {...RET_DEF}; S.loc = ''; S.master = ''; retOpen = ''; retRender('days|90'); return; }
   if (t.dataset.gran) { S.gran = t.dataset.gran; render(); return; }
   if (t.dataset.svctype) { S.svcType = t.dataset.svctype; S.item = ''; render(); return; }
   if (t.dataset.svcvar != null) { S.svcVariant = !S.svcVariant; S.item = ''; render(); return; }
@@ -833,6 +1147,7 @@ document.addEventListener('change', (e) => {
   if (id === 'f-period') { S.period = v; if (v === 'custom' && !S.from) { const R = range(); S.from = ds(R.a); S.to = ds(R.b); } }
   else if (id === 'f-from') S.from = v; else if (id === 'f-to') S.to = v;
   else if (id === 'f-loc') S.loc = v; else if (id === 'f-master') S.master = v;
+  else if (id === 'ret-sort') { S.ret = {...S.ret, sort: v}; render(); $('#ret-sort')?.focus(); return; }
   else if (id === 'pv-src') { S.pv.src = v; S.pv.meas = Object.keys(MEAS[v])[0]; }
   else if (id === 'pv-meas') S.pv.meas = v; else if (id === 'pv-rows') S.pv.rows = v;
   else if (id === 'pv-cols') S.pv.cols = v; else if (id === 'pv-top') S.pv.top = +v;
@@ -841,9 +1156,11 @@ document.addEventListener('change', (e) => {
 });
 let qTimer;
 document.addEventListener('input', (e) => {
-  if (e.target.id !== 'client-q') return;
-  S.clientQ = e.target.value; clearTimeout(qTimer);
-  qTimer = setTimeout(() => { const pos = e.target.selectionStart; render(); const el = $('#client-q'); if (el) { el.focus(); el.setSelectionRange(pos, pos); } }, 300);
+  const id = e.target.id;
+  if (id !== 'client-q' && id !== 'ret-q') return;
+  if (id === 'ret-q') S.ret = {...S.ret, q: e.target.value}; else S.clientQ = e.target.value;
+  clearTimeout(qTimer);
+  qTimer = setTimeout(() => { const pos = e.target.selectionStart; render(); const el = $('#' + id); if (el) { el.focus(); el.setSelectionRange(pos, pos); } }, 300);
 });
 $('#refresh').addEventListener('click', () => load());
 $('#forget').addEventListener('click', (e) => { e.preventDefault(); try { localStorage.removeItem(KEY_LS); localStorage.removeItem(STATE_LS); } catch {} location.replace(location.pathname); });
